@@ -1,5 +1,6 @@
 /* ผู้ช่วย AI */
-.chat-toggle { z-index: 30; position: fixed; right: 20px; bottom: 20px; border-radius: 30px; padding: 14px 20px; box-shadow: 0 4px 16px #0003; }
+.chat-toggle { z-index: 30; position: fixed; right: 16px; bottom: 16px; width: 56px; height: 56px; padding: 0; border-radius: 50%; font-size: 24px; box-shadow: 0 4px 16px #0003; }
+.chat-toggle span { display: none; }
 .chat { z-index: 30; position: fixed; right: 16px; bottom: 16px; width: min(390px, calc(100vw - 32px)); height: min(560px, calc(100vh - 32px)); display: flex; flex-direction: column; background: #fff; border-radius: 14px; box-shadow: 0 8px 32px #0004; overflow: hidden; }
 .chat-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #111a33; color: #fff; }
 .chat-head button { padding: 2px 10px; }
@@ -18,10 +19,9 @@
 .chat-cards a span { display: flex; flex-direction: column; min-width: 0; }
 .chat-cards a b { font-weight: 500; overflow-wrap: anywhere; }
 .chat-cards a small { color: #697289; }
-/* มือถือ: ปุ่มแชตเหลือแค่ไอคอน ไม่บังเนื้อหา */
+/* มือถือ */
 @media (max-width: 700px) {
-  .chat-toggle { right: 14px; bottom: 14px; width: 56px; height: 56px; padding: 0; border-radius: 50%; font-size: 24px; }
-  .chat-toggle span { display: none; }
+  .chat-toggle { right: 14px; bottom: 14px; }
   .chat { right: 8px; bottom: 8px; width: calc(100vw - 16px); height: min(620px, calc(100dvh - 16px)); }
   .chat-head button { min-height: 38px; min-width: 38px; }
 }

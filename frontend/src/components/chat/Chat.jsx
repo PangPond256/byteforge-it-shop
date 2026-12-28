@@ -10,7 +10,7 @@ export default function Chat({ url, title, suggestions, products, add, open, set
   const end = useRef(null);
   useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }); }, [messages, open]);
 
-  if (!open) return <button className="chat-toggle" aria-label={title} onClick={() => setOpen(true)}>💬<span> {title}</span></button>;
+  if (!open) return <button className="chat-toggle" aria-label={title} title={title} onClick={() => setOpen(true)}>💬<span> {title}</span></button>;
   return (
     <section className="chat" aria-label={title}>
       <div className="chat-head">

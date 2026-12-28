@@ -5,7 +5,6 @@ import Bell from '../../components/Bell.jsx';
 import CategoryMenu from '../../components/CategoryMenu.jsx';
 import Chat from '../../components/chat/Chat.jsx';
 import Footer from '../../components/Footer.jsx';
-import HeaderSearch from '../../components/HeaderSearch.jsx';
 import Sidebar from '../../components/Sidebar.jsx';
 import TopBar from '../../components/TopBar.jsx';
 import { CartIcon, TruckIcon, UserIcon } from '../../components/icons.jsx';
@@ -64,14 +63,6 @@ export default function Shop() {
     watcher.observe(header);
     return () => watcher.disconnect();
   }, []);
-  // เลื่อนลงแล้วแถบบนหดเหลือแถวเดียว (สองค่าห่างกันเพื่อไม่ให้กระพริบตรงรอยต่อ)
-  const [compact, setCompact] = useState(false);
-  useEffect(() => {
-    const check = () => setCompact((was) => window.scrollY > (was ? 40 : 160));
-    check();
-    window.addEventListener('scroll', check, { passive: true });
-    return () => window.removeEventListener('scroll', check);
-  }, []);
   // ยังไม่เข้าสู่ระบบ: เปิด popup ทับหน้าที่ดูอยู่
   const openSignIn = (e) => {
     if (me !== null || pathname === '/account') return;
@@ -91,10 +82,8 @@ export default function Shop() {
   return (
     <WishlistContext.Provider value={wishlist}>
       <TopBar />
-      <header className={compact ? 'shop-header compact' : 'shop-header'} ref={measureHeader}>
+      <header className="shop-header" ref={measureHeader}>
         <Link className="logo" to="/">Byte<b>Forge</b></Link>
-        {/* หน้าสินค้ามีช่องค้นหาของตัวเอง จึงไม่แสดงซ้ำ */}
-        {pathname !== '/products' && <HeaderSearch products={products ?? []} />}
         <div className="actions">
           <NavLink to="/track" className="icon-link" title={t('คำสั่งซื้อและประกัน', 'Orders & warranty')}>
             <TruckIcon /><small>{t('ติดตาม', 'Track')}</small>
@@ -111,6 +100,7 @@ export default function Shop() {
         </div>
         <nav>
           <CategoryMenu products={products ?? []} />
+          <div className="nav-links">
           <NavLink to="/" end>{t('หน้าแรก', 'Home')}</NavLink>
           <NavLink to="/products">{t('สินค้า', 'Products')}</NavLink>
           <NavLink to="/build">{t('จัดสเปคคอม', 'PC builder')}</NavLink>
@@ -118,6 +108,7 @@ export default function Shop() {
           <NavLink to="/articles">{t('บทความ', 'Articles')}</NavLink>
           <NavLink to="/wishlist">♥ {t('โปรด', 'Saved')}{wishlist.count > 0 && ` (${wishlist.count})`}</NavLink>
           <NavLink to="/about">{t('ติดต่อเรา', 'Contact')}</NavLink>
+          </div>
         </nav>
       </header>
       <div className={browsing && products ? 'shell with-side' : ['/', '/build', '/sets'].includes(pathname) ? 'shell home' : 'shell'}>

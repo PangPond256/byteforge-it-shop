@@ -42,12 +42,9 @@ img.thumb, .hero-image { background: #fff; }
 @media (max-width: 700px) { .product { grid-template-columns: 1fr; } }
 /* แถบบนหน้าร้าน */
 .shop-header { position: sticky; top: 0; z-index: 5; row-gap: 8px; }
-.shop-header .search-box { position: relative; flex: 1; max-width: 460px; min-width: 200px; }
-.shop-header .search { display: flex; }
-.shop-header .search-box, .shop-header .actions { margin-left: auto; }
-.shop-header .search input { flex: 1; min-width: 0; border-radius: 8px 0 0 8px; border: 0; }
-.shop-header .search button { border-radius: 0 8px 8px 0; display: grid; place-items: center; }
-.shop-header nav { flex-basis: 100%; }
+.shop-header nav { order: 1; margin-right: auto; min-width: 0; }
+.shop-header .actions { order: 2; }
+.nav-links { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
 .shop-header .actions { display: flex; gap: 18px; align-items: center; }
 .icon-link { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 44px; }
 .icon-link small { font-size: 12px; max-width: 80px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -81,8 +78,7 @@ table.compare tr.differs td { background: #fff6e9; }
 a.cta { display: inline-block; }
 @media (max-width: 700px) {
   .shop-header { position: static; padding: 12px; }
-  .shop-header .search-box { order: 3; flex-basis: 100%; max-width: none; }
-  .shop-header nav { order: 4; gap: 14px; font-size: 14px; }
+  .shop-header nav { gap: 14px; font-size: 14px; }
   .line { flex-wrap: wrap; }
   .line-item { flex-basis: 100%; }
 }
@@ -255,7 +251,8 @@ main .band { border-radius: 18px; padding: 4px 20px 20px; margin: 24px 0; }
 }
 /* มือถือ: เป้ากดใหญ่พอสำหรับนิ้ว */
 @media (max-width: 700px) {
-  .shop-header nav { gap: 4px 14px; }
+  .shop-header nav { flex-wrap: nowrap; gap: 14px; }
+  .nav-links { flex: 1; min-width: 0; flex-wrap: nowrap; gap: 14px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
   .shop-header nav a, .admin-top nav a { display: inline-block; padding: 8px 0; }
   header .actions button, header nav button { min-height: 36px; min-width: 40px; }
   .shell button, .shell select { min-height: 40px; }
@@ -329,21 +326,6 @@ button.heart { position: absolute; z-index: 2; width: 36px; height: 36px; paddin
   .quote h1, .quote h2 { margin: 8px 0; }
 }
 /* ผลค้นหาใต้ช่องค้นหา */
-.suggest { position: absolute; z-index: 45; top: calc(100% + 6px); left: 0; right: 0; max-height: 70vh; overflow-y: auto; background: #fff; color: #182033; border-radius: 12px; box-shadow: 0 10px 32px #0005; padding: 8px; }
-.suggest > small { color: #697289; display: block; padding: 4px 6px; }
-.suggest-cats { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; }
-.shop-header .suggest a { color: #182033; }
-.suggest-cats a { display: flex; align-items: center; gap: 6px; border: 1px solid #dde2ec; border-radius: 999px; padding: 6px 12px; font-size: 14px; }
-.suggest-item { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; padding: 8px 6px; border-bottom: 1px solid #edf0f6; }
-.suggest-item:hover, .suggest-item:focus-visible { background: #f3f5fb; }
-.suggest-item .thumb { width: 52px; height: 52px; margin: 0; object-fit: contain; }
-.suggest-item div.thumb span { display: none; }
-.suggest-item > span { display: flex; flex-direction: column; min-width: 0; font-size: 14px; }
-.suggest-item > span b { overflow-wrap: anywhere; font-weight: 600; }
-.suggest-item .price { display: flex; flex-direction: column; align-items: flex-end; font-size: 15px; margin: 0; }
-.suggest-item .price .sale { font-size: 11px; }
-.shop-header .suggest a.suggest-all { display: block; text-align: center; padding: 10px; color: #b45309; font-weight: 600; }
-.suggest p { padding: 0 8px; }
 /* ตะกร้า: จอกว้างวางยอดรวมข้างฟอร์ม มือถือเรียง รายการ > ยอดรวม > ฟอร์ม */
 .checkout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: "items side" "form side"; grid-template-rows: auto 1fr; gap: 0 28px; align-items: start; }
 .checkout-items { grid-area: items; }
@@ -509,13 +491,6 @@ dialog.auth-dialog { margin: auto; border: 0; border-radius: 16px; padding: 0; w
   .part-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .part.card { padding: 10px; }
 }
-/* แถบบนแบบย่อเมื่อเลื่อนลง (จอใหญ่) เหลือโลโก้ ปุ่มหมวด ค้นหา และบัญชีในแถวเดียว */
-@media (min-width: 901px) {
-  .shop-header.compact { padding-block: 8px; }
-  .shop-header.compact nav { order: 0; flex-basis: auto; }
-  .shop-header.compact nav > a { display: none; }
-  .shop-header.compact .search-box, .shop-header.compact .actions { order: 1; }
-}
 /* เซตคอมจากร้าน */
 .shop-set { display: flex; flex-direction: column; gap: 8px; }
 .shop-set > div:last-child { margin-top: auto; }
@@ -553,8 +528,10 @@ dialog.auth-dialog { margin: auto; border: 0; border-radius: 16px; padding: 0; w
 /* ไอคอนกลมบนหัวเว็บ และเมนูแถวสองชิดขวา */
 .shop-header .icon-link > svg { width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: #1f2b4d; }
 .shop-header .icon-link:hover > svg { background: #33509d; }
-@media (min-width: 901px) {
-  .shop-header:not(.compact) nav > .cat-menu { margin-right: auto; }
+/* หัวเว็บแถวเดียว: โลโก้ หมวด เมนู บัญชี (จอแคบเมนูลงไปแถวสอง) */
+@media (max-width: 1100px) {
+  .shop-header .actions { order: 1; margin-left: auto; }
+  .shop-header nav { order: 2; flex-basis: 100%; }
 }
 
 /* หน้าบทความ: ใบแรกใหญ่ สองใบข้าง หัวข้อทับบนรูป */
@@ -589,3 +566,17 @@ dialog.auth-dialog { margin: auto; border: 0; border-radius: 16px; padding: 0; w
 @media (max-width: 600px) { .band-sets .section-head { flex-wrap: wrap; } .band-sets .section-head h2 { flex-basis: 100%; } }
 .shell .section-head:has(.shelf-brands) h2 { margin-right: 0; }
 .shell .shelf-brands { margin-right: auto; }
+
+/* หน้าที่เนื้อหาน้อย ไม่ให้ท้ายเว็บลอยขึ้นมากลางจอ */
+.shell { min-height: 60vh; }
+/* ลิงก์ในเนื้อหาใช้สีของร้าน */
+.shell main p > a:not([class]), .shell main nav:not([class*="side"]) > a:not([class]) { color: #b45309; }
+/* ปุ่มรอง: ข้อความลิงก์ ไม่แย่งความเด่นจากปุ่มหลัก */
+button.text-link { background: none; border: 0; padding: 6px; color: #b45309; font-weight: 500; text-decoration: underline; }
+/* จอเล็กมาก: บีบปุ่มบนหัวเว็บให้อยู่แถวเดียวกับโลโก้ */
+@media (max-width: 380px) {
+  .shop-header { padding-inline: 10px; column-gap: 6px; }
+  .shop-header .actions { gap: 0; }
+  .shop-header .icon-link { min-width: 40px; }
+  header.shop-header .actions button { min-width: 32px; padding-inline: 6px; }
+}

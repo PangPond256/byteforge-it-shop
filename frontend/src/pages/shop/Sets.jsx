@@ -30,7 +30,7 @@ export default function Sets({ products, add, setBuild }) {
           const parts = Object.values(chosen);
           const complete = parts.length === Object.keys(set.parts).length && parts.every((p) => p.stock > 0);
           const warnings = checkBuild(chosen, lang);
-          const cover = [chosen.case, chosen.gpu, ...parts].find((p) => p?.images.length);
+          const cover = [chosen.cpu, ...parts].find((p) => p?.images.length);
           return (
             <article className="set shop-set" key={set.id}>
               <header>
