@@ -15,6 +15,7 @@ export function useFilters() {
     brands: params.getAll('brand'),
     min: params.get('min') ?? '',
     max: params.get('max') ?? '',
+    sale: params.get('sale') ?? '',
     set: (key, value) => update((next) => (value ? next.set(key, value) : next.delete(key))),
     toggleBrand: (brand) => update((next) => {
       const chosen = next.getAll('brand');

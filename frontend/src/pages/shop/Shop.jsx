@@ -2,10 +2,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import Bell from '../../components/Bell.jsx';
+import CategoryMenu from '../../components/CategoryMenu.jsx';
 import Chat from '../../components/chat/Chat.jsx';
 import Footer from '../../components/Footer.jsx';
 import HeaderSearch from '../../components/HeaderSearch.jsx';
 import Sidebar from '../../components/Sidebar.jsx';
+import TopBar from '../../components/TopBar.jsx';
 import { CartIcon, UserIcon } from '../../components/icons.jsx';
 import { useCompare } from '../../hooks/useCompare.js';
 import { useCart } from '../../hooks/useCart.js';
@@ -52,6 +54,13 @@ export default function Shop() {
   // แถบซ้ายอยู่เฉพาะหน้าเลือกสินค้า หน้าแรกเป็นหน้าร้านเต็มความกว้าง
   const browsing = pathname === '/products' || pathname.startsWith('/product/');
 
+  // ความสูงแถบบน ให้กล่องที่ลอยค้างจอวางใต้แถบพอดี
+  const measureHeader = useCallback((header) => {
+    if (!header) return undefined;
+    const watcher = new ResizeObserver(() => document.documentElement.style.setProperty('--header-h', `${header.offsetHeight}px`));
+    watcher.observe(header);
+    return () => watcher.disconnect();
+  }, []);
   // ยังไม่เข้าสู่ระบบ: เปิด popup ทับหน้าที่ดูอยู่
   const openSignIn = (e) => {
     if (me !== null || pathname === '/account') return;
@@ -70,7 +79,8 @@ export default function Shop() {
 
   return (
     <WishlistContext.Provider value={wishlist}>
-      <header className="shop-header">
+      <TopBar />
+      <header className="shop-header" ref={measureHeader}>
         <Link className="logo" to="/">Byte<b>Forge</b></Link>
         {/* หน้าสินค้ามีช่องค้นหาของตัวเอง จึงไม่แสดงซ้ำ */}
         {pathname !== '/products' && <HeaderSearch products={products ?? []} />}
@@ -86,6 +96,7 @@ export default function Shop() {
           <LangSwitch />
         </div>
         <nav>
+          <CategoryMenu products={products ?? []} />
           <NavLink to="/" end>{t('หน้าแรก', 'Home')}</NavLink>
           <NavLink to="/products">{t('สินค้า', 'Products')}</NavLink>
           <NavLink to="/build">{t('จัดสเปคคอม', 'PC builder')}</NavLink>
@@ -93,7 +104,7 @@ export default function Shop() {
           <NavLink to="/wishlist">♥ {t('โปรด', 'Saved')}{wishlist.count > 0 && ` (${wishlist.count})`}</NavLink>
         </nav>
       </header>
-      <div className={browsing && products ? 'shell with-side' : pathname === '/' ? 'shell home' : 'shell'}>
+      <div className={browsing && products ? 'shell with-side' : pathname === '/' || pathname === '/build' ? 'shell home' : 'shell'}>
       {browsing && products && <Sidebar products={products} />}
       <main>
         {!products ? <p className="muted">{t('กำลังโหลด…', 'Loading…')}</p> : (

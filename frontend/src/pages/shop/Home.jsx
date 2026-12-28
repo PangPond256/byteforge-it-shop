@@ -1,8 +1,10 @@
 // หน้าแรก: สไลด์โปรโมชัน เซตคอมแนะนำ และชั้นสินค้า
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import BudgetPicks from '../../components/BudgetPicks.jsx';
 import CategoryStrip from '../../components/CategoryStrip.jsx';
 import PromoSlider from '../../components/PromoSlider.jsx';
+import PromoTiles from '../../components/PromoTiles.jsx';
 import { ProductCard } from '../../components/product.jsx';
 import { recentIds } from '../../hooks/useRecent.js';
 import { useLang } from '../../i18n.jsx';
@@ -14,13 +16,18 @@ import { USES, recommend } from '../../../../shared/pcBuilder.js';
 // งบที่ใช้จัดเซตแนะนำ (ชุดสำนักงานเลือกชุดที่คุ้มที่สุดภายในงบ)
 const SETS = { office: 25000, gaming: 35000, creator: 60000 };
 
-function Shelf({ title, more, products, add, compare }) {
+function Shelf({ title, more, brands, products, add, compare }) {
   const { t } = useLang();
   if (!products.length) return null;
   return (
     <section>
       <div className="section-head">
         <h2>{title}</h2>
+        {brands?.length > 1 && (
+          <div className="shelf-brands">
+            {brands.map((b) => <Link key={b} to={`${more}&brand=${encodeURIComponent(b)}`}>{b}</Link>)}
+          </div>
+        )}
         {more && <Link to={more}>{t('ดูทั้งหมด', 'View all')} →</Link>}
       </div>
       <div className="grid">{products.map((p) => <ProductCard key={p.id} product={p} add={add} compare={compare} />)}</div>
@@ -104,17 +111,27 @@ export default function Home({ products, add, compare, openChat, setBuild }) {
   const sale = products.filter((p) => p.list_price && p.stock > 0).sort((a, b) => discount(b) - discount(a)).slice(0, 8);
   const newest = products.filter((p) => p.stock > 0).sort((a, b) => b.id - a.id).slice(0, 4);
   const shelf = { add, compare };
+  // แบรนด์ที่มีของมากสุดในหมวด
+  const brandsOf = (cat) => {
+    const count = {};
+    for (const p of products) if (p.category === cat && p.stock > 0) count[p.brand] = (count[p.brand] || 0) + 1;
+    return Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 6);
+  };
 
   return (
     <>
-      <PromoSlider slides={home.banners} products={products} />
+      <div className="hero">
+        <PromoSlider slides={home.banners} products={products} />
+        <PromoTiles products={products} />
+      </div>
       <CategoryStrip />
       <SaleRail products={sale} {...shelf} />
       <ReadySets products={products} add={add} setBuild={setBuild} />
+      <BudgetPicks products={products} />
       <Shelf title={t('ขายดีใน 30 วัน', 'Best sellers this month')} products={byIds(home.best)} {...shelf} />
       <Shelf title={t('สินค้ามาใหม่', 'New arrivals')} more="/products" products={newest} {...shelf} />
       {['notebook', 'gpu', 'cpu', 'monitor', 'gear', ...openCategories().map(([k]) => k).filter((k) => k.startsWith('cat-'))].map((cat) => (
-        <Shelf key={cat} title={t(CATEGORIES[cat])} more={`/products?category=${cat}`} {...shelf}
+        <Shelf key={cat} title={t(CATEGORIES[cat])} more={`/products?category=${cat}`} brands={brandsOf(cat)} {...shelf}
           products={products.filter((p) => p.category === cat && p.stock > 0).sort((a, b) => a.price - b.price).slice(0, 4)} />
       ))}
       <Shelf title={t('ดูล่าสุด', 'Recently viewed')} products={byIds(recentIds()).slice(0, 4)} {...shelf} />

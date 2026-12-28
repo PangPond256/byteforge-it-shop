@@ -13,7 +13,7 @@ import { CATEGORIES } from '../../../../shared/catalog.js';
 export default function Catalog({ products, add, compare }) {
   const { t } = useLang();
   const filters = useFilters();
-  const { category, q, brands, min, max } = filters;
+  const { category, q, brands, min, max, sale } = filters;
   const [sort, setSort] = useState('');
   const [inStock, setInStock] = useState(false);
   const [view, setView] = useState(() => localStorage.getItem('view') === 'grid' ? 'grid' : 'list');
@@ -29,15 +29,17 @@ export default function Catalog({ products, add, compare }) {
     (!min || p.price >= Number(min)) &&
     (!max || p.price <= Number(max)) &&
     (!inStock || p.stock > 0) &&
+    (!sale || (p.list_price && p.stock > 0)) &&
     matchesQuery(p, q));
   // เปลี่ยนตัวกรองเมื่อไร กลับไปเริ่มที่หน้าแรก
-  const filterKey = [category, q, brands.join(), min, max, sort, inStock].join('|');
+  const filterKey = [category, q, brands.join(), min, max, sale, sort, inStock].join('|');
   const [more, setMore] = useState({ key: '', count: PAGE });
   const shown = more.key === filterKey ? more.count : PAGE;
   if (sort) list.sort((a, b) => (sort === 'asc' ? a.price - b.price : b.price - a.price));
 
   // ป้ายตัวกรองที่เลือกอยู่ กดเพื่อเอาออก
   const active = [
+    sale && { label: t('เฉพาะสินค้าลดราคา', 'On sale only'), remove: () => filters.set('sale', '') },
     q && { label: `"${q}"`, remove: () => filters.set('q', '') },
     ...brands.map((b) => ({ label: b, remove: () => filters.toggleBrand(b) })),
     min && { label: t(`ตั้งแต่ ${baht(Number(min))}`, `From ${baht(Number(min))}`), remove: () => filters.set('min', '') },
