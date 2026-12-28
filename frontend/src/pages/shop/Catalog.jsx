@@ -10,11 +10,12 @@ import { useLang } from '../../i18n.jsx';
 import { baht } from '../../lib/format.js';
 import { matchesQuery } from '../../lib/search.js';
 import { CATEGORIES } from '../../../../shared/catalog.js';
+import { facetLabel, matchesSpecs } from '../../../../shared/facets.js';
 
 export default function Catalog({ products, add, compare }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const filters = useFilters();
-  const { category, q, brands, min, max, sale } = filters;
+  const { category, q, brands, min, max, sale, specs } = filters;
   const [sort, setSort] = useState('');
   const [inStock, setInStock] = useState(false);
   const [view, setView] = useState(() => localStorage.getItem('view') === 'grid' ? 'grid' : 'list');
@@ -31,9 +32,10 @@ export default function Catalog({ products, add, compare }) {
     (!max || p.price <= Number(max)) &&
     (!inStock || p.stock > 0) &&
     (!sale || (p.list_price && p.stock > 0)) &&
+    matchesSpecs(p, specs) &&
     matchesQuery(p, q));
   // เปลี่ยนตัวกรองเมื่อไร กลับไปเริ่มที่หน้าแรก
-  const filterKey = [category, q, brands.join(), min, max, sale, sort, inStock].join('|');
+  const filterKey = [category, q, brands.join(), JSON.stringify(specs), min, max, sale, sort, inStock].join('|');
   const [more, setMore] = useState({ key: '', count: PAGE });
   const shown = more.key === filterKey ? more.count : PAGE;
   if (sort) list.sort((a, b) => (sort === 'asc' ? a.price - b.price : b.price - a.price));
@@ -44,6 +46,8 @@ export default function Catalog({ products, add, compare }) {
     sale && { label: t('เฉพาะสินค้าลดราคา', 'On sale only'), remove: () => filters.set('sale', '') },
     q && { label: `"${q}"`, remove: () => filters.set('q', '') },
     ...brands.map((b) => ({ label: b, remove: () => filters.toggleBrand(b) })),
+    ...Object.entries(specs).flatMap(([id, values]) => values.map((v) => (
+      { label: facetLabel(v, lang), remove: () => filters.toggleSpec(id, v) }))),
     min && { label: t(`ตั้งแต่ ${baht(Number(min))}`, `From ${baht(Number(min))}`), remove: () => filters.set('min', '') },
     max && { label: t(`ไม่เกิน ${baht(Number(max))}`, `Up to ${baht(Number(max))}`), remove: () => filters.set('max', '') },
   ].filter(Boolean);
@@ -86,7 +90,7 @@ export default function Catalog({ products, add, compare }) {
       </div>
       {active.length > 0 && (
         <div className="chips">
-          {active.map((f) => <button key={f.label} onClick={f.remove}>{f.label} ✕</button>)}
+          {active.map((f, i) => <button key={`${i}-${f.label}`} onClick={f.remove}>{f.label} ✕</button>)}
           <button onClick={reset}>{t('ล้างทั้งหมด', 'Clear all')}</button>
         </div>
       )}

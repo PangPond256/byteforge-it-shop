@@ -77,7 +77,7 @@ table.compare tr.differs td { background: #fff6e9; }
 .line-item small { display: block; }
 a.cta { display: inline-block; }
 @media (max-width: 700px) {
-  .shop-header { position: static; padding: 12px; }
+  .shop-header { position: relative; padding: 12px; }
   .shop-header nav { gap: 14px; font-size: 14px; }
   .line { flex-wrap: wrap; }
   .line-item { flex-basis: 100%; }
@@ -100,6 +100,7 @@ a.cta { display: inline-block; }
 .side-box { background: #fff; border: 1px solid #e2e6ef; border-radius: 14px; padding: 10px; }
 .side-cats { flex-direction: column; flex-wrap: nowrap; gap: 2px; align-items: stretch; }
 .side-cats h2 { margin: 4px 8px 8px; font-size: 15px; }
+.side-cats h3 { margin: 10px 8px 2px; font-size: 12px; color: #8a6a3a; }
 .side-cats a, .shop-header .side-cats a { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 8px; color: inherit; text-decoration: none; font-size: 14px; border: 0; }
 .side-cats a span { flex: 1; }
 .side-cats a small { color: #8a93a8; }
@@ -238,7 +239,7 @@ main .band { border-radius: 18px; padding: 4px 20px 20px; margin: 24px 0; }
   .shell.with-side { display: block; padding-left: 0; }
   .sidebar { padding: 12px 16px 0; }
   .side-cats { flex-direction: row; overflow-x: auto; padding: 6px; }
-  .side-cats h2, .side-cats a small, .side-promo { display: none; }
+  .side-cats h2, .side-cats h3, .side-cats a small, .side-promo { display: none; }
   .side-cats a { flex-direction: column; gap: 4px; flex: none; min-width: 76px; text-align: center; font-size: 12px; }
 }
 @media (max-width: 600px) {
@@ -379,10 +380,15 @@ dialog.auth-dialog { margin: auto; border: 0; border-radius: 16px; padding: 0; w
 @media (max-width: 700px) { .auth input { font-size: 16px; } }
 
 /* เมนูหมวดสินค้าบนแถบบน */
-.cat-menu { position: relative; }
+.cat-menu { position: static; }
 .cat-menu > button { display: flex; align-items: center; gap: 8px; padding: 6px 14px; background: #ffffff1a; border-color: #4a5478; color: #fff; }
-.cat-menu-panel { position: absolute; z-index: 45; top: calc(100% + 8px); left: 0; width: 270px; background: #fff; border-radius: 12px; box-shadow: 0 10px 32px #0005; text-align: left; }
-.cat-menu-panel ul { list-style: none; margin: 0; padding: 6px; max-height: min(70vh, 480px); overflow-y: auto; }
+.cat-menu-panel { position: absolute; z-index: 45; top: calc(100% - 4px); left: max(12px, calc(50% - 480px)); width: min(960px, calc(100% - 24px)); max-height: min(75vh, 600px); overflow-y: auto; padding: 12px; background: #fff; color: #182033; border-radius: 12px; box-shadow: 0 10px 32px #0005; text-align: left; }
+.cat-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: start; }
+.cat-groups h3 { margin: 0 0 6px; padding: 0 10px 6px; font-size: 13px; color: #b45309; border-bottom: 1px solid #e6e9f1; }
+.cat-menu-panel ul { list-style: none; margin: 0; padding: 0; }
+.cat-quick { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; padding-top: 8px; border-top: 1px solid #e6e9f1; }
+.shop-header .cat-menu-panel .cat-quick a { flex: 1 1 180px; border-radius: 8px; }
+.shop-header .cat-menu-panel .cat-quick a:hover { background: #fff4e6; }
 .cat-menu-panel li > div:first-child { display: flex; align-items: center; border-radius: 8px; }
 .cat-menu-panel li:hover > div:first-child, .cat-menu-panel li.on > div:first-child { background: #fff4e6; }
 .shop-header .cat-menu-panel a { display: flex; flex: 1; gap: 10px; align-items: center; padding: 9px 10px; border: 0; color: #182033; font-size: 14px; }
@@ -391,18 +397,12 @@ dialog.auth-dialog { margin: auto; border: 0; border-radius: 16px; padding: 0; w
 .cat-menu-panel svg { color: #2c4388; flex: none; }
 .cat-menu-panel small { color: #8a93a8; }
 .cat-menu-panel li button { background: none; border: 0; color: #55607a; padding: 6px 12px; font-size: 18px; line-height: 1; }
-.cat-sub { position: absolute; top: 0; left: calc(100% + 6px); width: 220px; max-height: min(70vh, 480px); overflow-y: auto; display: flex; flex-direction: column; padding: 8px; background: #fff; color: #182033; border-radius: 12px; box-shadow: 0 10px 32px #0005; }
-.cat-sub::before { content: ''; position: absolute; left: -8px; top: 0; bottom: 0; width: 8px; }
-.cat-sub > b { padding: 6px 10px; }
-.shop-header .cat-menu-panel .cat-sub a:hover { background: #fff4e6; border-radius: 8px; }
-.shop-header .cat-menu-panel .cat-sub a.all { color: #b45309; font-weight: 700; flex: none; }
-.cat-sub a { flex: none; }
-/* จอแคบ แบรนด์กางใต้หมวดแทนการเด้งออกด้านข้าง */
+.cat-sub { display: flex; flex-direction: column; padding: 0 0 6px 32px; }
+.shop-header .cat-menu-panel .cat-sub a { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+.shop-header .cat-menu-panel .cat-sub a:hover { background: #fff4e6; }
 @media (max-width: 700px) {
-  .cat-menu-panel { width: min(320px, calc(100vw - 24px)); }
-  .cat-sub { position: static; width: auto; max-height: none; box-shadow: none; padding: 0 0 6px 32px; }
-  .cat-sub > b { display: none; }
-  .cat-menu-panel li button { min-width: 44px; }
+  .cat-menu-panel li button { min-width: 44px; min-height: 44px; }
+  .shop-header .cat-menu-panel .cat-sub a { padding: 11px 10px; }
 }
 /* แถบข้อความบนสุด */
 .top-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; padding: 7px 16px; background: #070b18; color: #d7dcee; font-size: 13px; }

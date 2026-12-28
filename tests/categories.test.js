@@ -36,7 +36,7 @@ test('หมวดหมู่: เพิ่ม ย้ายสินค้า �
   assert.equal((await call('/api/categories')).data.at(-1).th, 'หูฟัง');
 
   assert.equal((await call(`/api/admin/categories/${key}`, { th: 'หูฟังและไมค์', en: 'Audio', icon: 'monitor' }, 'PUT')).status, 200);
-  assert.deepEqual((await call('/api/categories')).data.at(-1), { key, th: 'หูฟังและไมค์', en: 'Audio', icon: 'monitor', active: true });
+  assert.deepEqual((await call('/api/categories')).data.at(-1), { key, th: 'หูฟังและไมค์', en: 'Audio', icon: 'monitor', active: true, group: 'peripheral' });
   const { id } = (await call('/api/admin/products', { sku: 'H-1', name: 'หูฟังทดสอบ', category: key, price: 500, stock: 4 })).data;
   const mouse = (await call('/api/admin/products', { sku: 'G-1', name: 'เมาส์ทดสอบ', category: 'gear', price: 200, stock: 4 })).data.id;
   assert.equal((await call(`/api/admin/categories/${key}/products`, { ids: [mouse] })).data.updated, 1);

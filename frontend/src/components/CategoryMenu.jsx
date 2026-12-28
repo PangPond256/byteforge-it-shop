@@ -1,8 +1,8 @@
-// ปุ่ม "หมวดสินค้า" บนแถบบน: เปิดได้จากทุกหน้า ชี้หรือกด › เพื่อดูแบรนด์ในหมวด
+// ปุ่ม "หมวดสินค้า" บนแถบบน: เปิดได้จากทุกหน้า หมวดจัดเป็นกลุ่ม กด › เพื่อดูแบรนด์ในหมวด
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useLang } from '../i18n.jsx';
-import { openCategories } from '../../../shared/catalog.js';
+import { groupedCategories } from '../../../shared/catalog.js';
 import CategoryIcon from './CategoryIcon.jsx';
 
 export default function CategoryMenu({ products }) {
@@ -33,6 +33,32 @@ export default function CategoryMenu({ products }) {
   };
   const onSale = products.filter((p) => p.list_price && p.stock > 0).length;
 
+  const item = (key, name) => {
+    const brands = brandsOf(key);
+    return (
+      <li key={key} className={sub === key ? 'on' : ''}>
+        <div>
+          <Link to={`/products?category=${key}`} onClick={close}>
+            <CategoryIcon category={key} /><span>{t(name)}</span><small>{inCategory(key).length}</small>
+          </Link>
+          {brands.length > 0 && (
+            <button type="button" aria-expanded={sub === key} aria-label={t(`แบรนด์ในหมวด${name.th}`, `${name.en} brands`)}
+              onClick={() => setSub(sub === key ? '' : key)}>›</button>
+          )}
+        </div>
+        {sub === key && brands.length > 0 && (
+          <div className="cat-sub">
+            {brands.map(([brand, count]) => (
+              <Link key={brand} to={`/products?category=${key}&brand=${encodeURIComponent(brand)}`} onClick={close}>
+                <span>{brand}</span><small>{count}</small>
+              </Link>
+            ))}
+          </div>
+        )}
+      </li>
+    );
+  };
+
   return (
     <div className="cat-menu" ref={box}>
       <button type="button" aria-expanded={open} onClick={() => (open ? close() : setOpen(true))}>
@@ -40,40 +66,19 @@ export default function CategoryMenu({ products }) {
       </button>
       {open && (
         <div className="cat-menu-panel">
-          <ul>
-            <li><div><Link to="/build" onClick={close}><CategoryIcon category="build" /><span>{t('จัดสเปคคอม', 'PC builder')}</span></Link></div></li>
-            {onSale > 0 && (
-              <li><div><Link to="/products?sale=1" onClick={close}><span className="flame" aria-hidden="true">🔥</span><span>{t('สินค้าลดราคา', 'On sale')}</span><small>{onSale}</small></Link></div></li>
-            )}
-            {openCategories().map(([key, name]) => {
-              const brands = brandsOf(key);
-              return (
-                <li key={key} className={sub === key ? 'on' : ''} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setSub(key); }}>
-                  <div>
-                    <Link to={`/products?category=${key}`} onClick={close}>
-                      <CategoryIcon category={key} /><span>{t(name)}</span><small>{inCategory(key).length}</small>
-                    </Link>
-                    {brands.length > 0 && (
-                      <button type="button" aria-expanded={sub === key} aria-label={t(`แบรนด์ในหมวด${name.th}`, `${name.en} brands`)}
-                        onClick={() => setSub(sub === key ? '' : key)}>›</button>
-                    )}
-                  </div>
-                  {sub === key && brands.length > 0 && (
-                    <div className="cat-sub">
-                      <b>{t(name)}</b>
-                      {brands.map(([brand, count]) => (
-                        <Link key={brand} to={`/products?category=${key}&brand=${encodeURIComponent(brand)}`} onClick={close}>
-                          <span>{brand}</span><small>{count}</small>
-                        </Link>
-                      ))}
-                      <Link className="all" to={`/products?category=${key}`} onClick={close}>{t('ดูทั้งหมด', 'View all')} →</Link>
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-            <li><div><Link to="/products" onClick={close}><CategoryIcon category="all" /><span>{t('สินค้าทั้งหมด', 'All products')}</span><small>{products.length}</small></Link></div></li>
-          </ul>
+          <div className="cat-groups">
+            {groupedCategories().map((group) => (
+              <section key={group.id}>
+                <h3>{t(group)}</h3>
+                <ul>{group.entries.map(([key, name]) => item(key, name))}</ul>
+              </section>
+            ))}
+          </div>
+          <div className="cat-quick">
+            <Link to="/build" onClick={close}><CategoryIcon category="build" /><span>{t('จัดสเปคคอม', 'PC builder')}</span></Link>
+            {onSale > 0 && <Link to="/products?sale=1" onClick={close}><span className="flame" aria-hidden="true">🔥</span><span>{t('สินค้าลดราคา', 'On sale')}</span><small>{onSale}</small></Link>}
+            <Link to="/products" onClick={close}><CategoryIcon category="all" /><span>{t('สินค้าทั้งหมด', 'All products')}</span><small>{products.length}</small></Link>
+          </div>
         </div>
       )}
     </div>

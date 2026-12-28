@@ -110,13 +110,9 @@ test('สั่งซื้อ สต็อก และหลังบ้าน
   assert.equal(report.days[0].revenue, cod.total);
   assert.equal((await call('/api/admin/sales?from=x&to=y')).status, 400);
 
-  // ตรวจนับคลัง: นับรวมของที่จองรอส่ง และกดซ้ำไม่ปรับซ้ำ
-  const row = (await call('/api/admin/stock-sheet')).data.find((p) => p.sku === 'GPU-002');
-  assert.deepEqual([row.stock, row.reserved], [0, 1]);
-  const count = { items: [{ id: row.id, expected: 1, counted: 4 }] };
-  assert.equal((await call('/api/admin/stock-count', count)).status, 200);
-  assert.equal(await stockOf(row.id), 3);
-  assert.equal((await call('/api/admin/stock-count', count)).status, 409);
+  // สต็อกหลังปรับต้องตรงกับประวัติ
+  const gpu = (await call('/api/admin/products')).data.find((p) => p.sku === 'GPU-002');
+  assert.equal((await call(`/api/admin/products/${gpu.id}/stock`, { change: 3, reason: 'ทดสอบ' })).status, 200);
   assert.deepEqual((await call('/api/admin/summary')).data.mismatches, []);
 
   // AI: ลูกค้าเห็นสินค้าเปิดขายครบทุกตัว, จำบทสนทนา, ฝั่งแอดมินไม่ส่งข้อมูลส่วนตัว

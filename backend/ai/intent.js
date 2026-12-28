@@ -21,7 +21,11 @@ const mentions = (text, word) => (/^[a-z ]+$/.test(word)
   : text.includes(word));
 
 // หมวดที่ผู้ดูแลเพิ่มเองใช้ชื่อหมวดเป็นคำค้น
-const wordsFor = (key) => KEYWORDS[key] ?? [CATEGORIES[key].th, CATEGORIES[key].en].map((w) => w.toLowerCase());
+const namesOf = (key) => [CATEGORIES[key].th, CATEGORIES[key].en].map((w) => w.toLowerCase());
+// คำที่ผู้ดูแลแยกออกไปเป็นหมวดของตัวเองแล้ว (เช่น เมาส์) ให้ชี้ไปหมวดใหม่ ไม่ใช่หมวดพื้นฐานเดิม
+const wordsFor = (key) => (KEYWORDS[key]
+  ? KEYWORDS[key].filter((word) => !Object.keys(CATEGORIES).some((other) => other !== key && namesOf(other).includes(word)))
+  : namesOf(key));
 
 export const mentionedCategories = (text) => Object.keys(CATEGORIES)
   .filter((c) => wordsFor(c).some((w) => mentions(text.toLowerCase(), w)));

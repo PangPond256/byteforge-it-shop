@@ -9,7 +9,7 @@ import { useData } from '../../hooks/useData.js';
 import { useLang } from '../../i18n.jsx';
 import { api } from '../../lib/api.js';
 import { baht } from '../../lib/format.js';
-import { CATEGORIES, ICONS, setCategories } from '../../../../shared/catalog.js';
+import { CATEGORIES, GROUPS, ICONS, setCategories } from '../../../../shared/catalog.js';
 import ProductEditor from './ProductEditor.jsx';
 import StockDialog from './StockDialog.jsx';
 
@@ -45,6 +45,11 @@ function CategoryForm({ category, save, cancel }) {
       <h3>{category ? t(`แก้ไขหมวด ${category.th}`, `Edit ${category.en}`) : t('➕ เพิ่มหมวดหมู่ใหม่', '➕ New category')}</h3>
       <label>{t('ชื่อภาษาไทย', 'Thai name')}<input name="th" required maxLength="40" defaultValue={category?.th} placeholder={t('เช่น หูฟัง', 'e.g. หูฟัง')} /></label>
       <label>{t('ชื่อภาษาอังกฤษ', 'English name')}<input name="en" maxLength="40" defaultValue={category?.en} placeholder="Headphones" /></label>
+      <label className="wide">{t('กลุ่มในเมนูหน้าร้าน', 'Group in the shop menu')}
+        <select name="group" defaultValue={category?.group ?? 'peripheral'}>
+          {Object.entries(GROUPS).map(([id, name]) => <option key={id} value={id}>{t(name)}</option>)}
+        </select>
+      </label>
       <div className="wide"><small className="muted">{t('เลือกไอคอน', 'Pick an icon')}</small><IconPicker value={icon} onChange={setIcon} /></div>
       <div className="wide actions">
         <button>{category ? t('บันทึก', 'Save') : t('เพิ่มหมวด', 'Add category')}</button>

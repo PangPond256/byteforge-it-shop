@@ -9,7 +9,22 @@ export function useFilters() {
     return next;
   }, { replace: true });
 
+  // สเปคที่เลือกเก็บเป็น f=หัวข้อ:ค่า ซ้ำได้หลายตัว
+  const specs = {};
+  for (const item of params.getAll('f')) {
+    const at = item.indexOf(':');
+    if (at > 0) (specs[item.slice(0, at)] ??= []).push(item.slice(at + 1));
+  }
+
   return {
+    specs,
+    toggleSpec: (id, value) => update((next) => {
+      const item = `${id}:${value}`;
+      const chosen = next.getAll('f');
+      next.delete('f');
+      (chosen.includes(item) ? chosen.filter((x) => x !== item) : [...chosen, item])
+        .forEach((x) => next.append('f', x));
+    }),
     category: params.get('category') ?? '',
     q: params.get('q') ?? '',
     brands: params.getAll('brand'),

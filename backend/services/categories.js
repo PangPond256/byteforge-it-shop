@@ -1,6 +1,6 @@
 // หมวดหมู่สินค้า: เพิ่ม แก้ชื่อ เปิด/ปิด และย้ายสินค้าเข้าหมวด
 import crypto from 'node:crypto';
-import { CATEGORIES, ICONS, setCategories } from '../../shared/catalog.js';
+import { CATEGORIES, GROUPS, ICONS, setCategories } from '../../shared/catalog.js';
 import { fail } from '../lib/errors.js';
 import { productId, text } from '../lib/validate.js';
 import { logEvent } from './events.js';
@@ -8,7 +8,7 @@ import { logEvent } from './events.js';
 // สินค้าที่ลูกค้าเห็นและสั่งได้: เปิดขาย และหมวดเปิดอยู่ (ใช้กับตาราง products ชื่อ p)
 export const SELLABLE = 'p.active AND EXISTS (SELECT 1 FROM categories c WHERE c.key = p.category AND c.active)';
 
-const SQL = 'SELECT key, th, en, icon, active FROM categories ORDER BY sort, key';
+const SQL = 'SELECT key, th, en, icon, active, grp AS "group" FROM categories ORDER BY sort, key';
 
 // อัปเดตรายชื่อหมวดที่โค้ดทั้งระบบใช้ (ตรวจฟอร์มสินค้า, AI)
 export async function loadCategories(db) {
@@ -21,7 +21,8 @@ function fields(body) {
   const th = text(body.th, ['ชื่อหมวดภาษาไทย', 'Thai name'], 40);
   const en = String(body.en ?? '').trim().slice(0, 40) || th;
   const icon = ICONS.includes(body.icon) ? body.icon : 'gear';
-  return { th, en, icon };
+  const group = Object.hasOwn(GROUPS, body.group) ? body.group : 'peripheral';
+  return { th, en, icon, group };
 }
 
 async function checkName(db, client, { th, en }, key = '') {
@@ -43,8 +44,8 @@ export async function createCategory(db, body) {
   const key = `cat-${crypto.randomBytes(4).toString('hex')}`;
   await db.transaction(async (client) => {
     await checkName(db, client, value);
-    await client.query(`INSERT INTO categories (key, th, en, icon, sort)
-      VALUES ($1,$2,$3,$4,(SELECT COALESCE(MAX(sort), 0) + 1 FROM categories))`, [key, value.th, value.en, value.icon]);
+    await client.query(`INSERT INTO categories (key, th, en, icon, grp, sort)
+      VALUES ($1,$2,$3,$4,$5,(SELECT COALESCE(MAX(sort), 0) + 1 FROM categories))`, [key, value.th, value.en, value.icon, value.group]);
     await log(client, value.th, 'created');
   });
   await loadCategories(db);
@@ -58,7 +59,8 @@ export async function updateCategory(db, key, body) {
     if (body.th !== undefined) {
       const value = fields(body);
       await checkName(db, client, value, key);
-      await client.query('UPDATE categories SET th = $2, en = $3, icon = $4 WHERE key = $1', [key, value.th, value.en, value.icon]);
+      await client.query('UPDATE categories SET th = $2, en = $3, icon = $4, grp = $5 WHERE key = $1',
+        [key, value.th, value.en, value.icon, value.group]);
       await log(client, value.th, 'renamed');
     }
     if (typeof body.active === 'boolean' && body.active !== old.active) {
@@ -94,7 +96,7 @@ export async function moveProducts(db, key, body) {
   });
 }
 
-export const listCategories = (db) => db.all(`SELECT c.key, c.th, c.en, c.icon, c.active, c.builtin,
+export const listCategories = (db) => db.all(`SELECT c.key, c.th, c.en, c.icon, c.active, c.builtin, c.grp AS "group",
     COUNT(p.id)::int AS products,
     COUNT(p.id) FILTER (WHERE p.active)::int AS selling,
     COALESCE(SUM(p.stock), 0)::int AS stock,

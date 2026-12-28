@@ -1,27 +1,8 @@
-// ปรับสต็อก ประวัติ และการตรวจนับเทียบคลัง
+// ปรับสต็อกและประวัติ
 import { fail } from '../../lib/errors.js';
 import { integer, productId, text } from '../../lib/validate.js';
 import { logEvent } from '../../services/events.js';
-import { RESERVED_SQL, moveStock } from '../../services/stock.js';
-
-async function applyCount(db, items) {
-  await db.transaction(async (client) => {
-    for (const item of [...items].sort((a, b) => a?.id - b?.id)) {
-      const id = productId(item?.id);
-      const counted = integer(item.counted, ['จำนวนที่นับได้', 'counted quantity']);
-      const p = await db.get('SELECT sku FROM products WHERE id = $1 FOR UPDATE', [id], client);
-      if (!p) fail(404, 'ไม่พบสินค้า', 'Product not found');
-      const { expected } = await db.get(
-        `SELECT p.stock + ${RESERVED_SQL} AS expected FROM products p WHERE p.id = $1`, [id], client);
-      // กันกดซ้ำหรือข้อมูลเปลี่ยนหลังเปรียบเทียบ
-      if (expected !== item.expected) fail(409, `${p.sku}: สต็อกเปลี่ยนไปแล้ว กรุณาเปรียบเทียบใหม่`, `${p.sku}: stock has changed, please compare again`);
-      if (counted !== expected) {
-        await moveStock(client, id, counted - expected, 'ปรับตามผลนับคลัง');
-        await logEvent(client, { kind: 'stock', actor: 'admin', ref: p.sku, detail: `${counted - expected > 0 ? '+' : ''}${counted - expected} · ปรับตามผลนับคลัง` });
-      }
-    }
-  });
-}
+import { moveStock } from '../../services/stock.js';
 
 export function stockRoutes(router, db) {
   router.post('/products/:id/stock', async (req, res) => {
@@ -42,16 +23,4 @@ export function stockRoutes(router, db) {
       JOIN products p ON p.id = m.product_id ORDER BY m.id DESC LIMIT 100`));
   });
 
-  // จำนวนที่คลังควรนับได้ = พร้อมขาย + จองรอส่ง
-  router.get('/stock-sheet', async (req, res) => {
-    res.json(await db.all(`SELECT p.id, p.sku, p.name, p.category, p.stock, ${RESERVED_SQL} AS reserved
-      FROM products p ORDER BY p.category, p.sku`));
-  });
-
-  router.post('/stock-count', async (req, res) => {
-    const { items } = req.body;
-    if (!Array.isArray(items) || !items.length || items.length > 2000) fail(400, 'ไม่มีรายการนับ', 'Nothing to count');
-    await applyCount(db, items);
-    res.json({ ok: true });
-  });
 }

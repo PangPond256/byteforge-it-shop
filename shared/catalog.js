@@ -14,6 +14,15 @@ export const CATEGORIES = {
 };
 
 // หมวดพื้นฐานที่ระบบจัดสเปคใช้ ผู้ดูแลเพิ่มหมวดเองได้ที่หลังบ้าน (เก็บในฐานข้อมูล)
+// กลุ่มในเมนูหมวดสินค้า
+export const GROUPS = {
+  parts: { th: 'ชิ้นส่วนคอม', en: 'PC parts' },
+  ready: { th: 'คอมพร้อมใช้และจอ', en: 'Laptops & monitors' },
+  peripheral: { th: 'อุปกรณ์ต่อพ่วง', en: 'Peripherals' },
+  office: { th: 'เน็ตเวิร์กและสำนักงาน', en: 'Network & office' },
+};
+export const builtinGroup = (key) => ({ notebook: 'ready', monitor: 'ready', gear: 'peripheral' }[key] ?? 'parts');
+
 export const BUILTIN_CATEGORIES = Object.entries(CATEGORIES).map(([key, name]) => ({ key, ...name }));
 // ไอคอนที่เลือกได้ตอนสร้างหมวด: ของหมวดพื้นฐาน บวกไอคอนสำหรับหมวดที่ร้านอาจเพิ่ม
 export const ICONS = [...BUILTIN_CATEGORIES.map((c) => c.key),
@@ -22,11 +31,19 @@ export const ICONS = [...BUILTIN_CATEGORIES.map((c) => c.key),
 // แทนรายชื่อหมวดด้วยของจากฐานข้อมูล แก้ในออบเจกต์เดิมเพื่อให้ทุกไฟล์ที่ import ไว้เห็นพร้อมกัน
 export function setCategories(rows) {
   for (const key of Object.keys(CATEGORIES)) delete CATEGORIES[key];
-  for (const { key, th, en, icon, active } of rows) CATEGORIES[key] = { th, en, icon, active };
+  for (const { key, th, en, icon, active, group } of rows) CATEGORIES[key] = { th, en, icon, active, group };
 }
 
 // เฉพาะหมวดที่เปิดอยู่ สำหรับหน้าร้าน
 export const openCategories = () => Object.entries(CATEGORIES).filter(([, c]) => c.active !== false);
+
+// หมวดที่เปิดอยู่แยกตามกลุ่ม ข้ามกลุ่มที่ว่าง
+export const groupedCategories = () => Object.entries(GROUPS)
+  .map(([id, name]) => ({
+    id, ...name,
+    entries: openCategories().filter(([key, c]) => (GROUPS[c.group] ? c.group : builtinGroup(key)) === id),
+  }))
+  .filter((group) => group.entries.length);
 
 export const STATUS = {
   pending: { th: 'รอชำระเงิน', en: 'Awaiting payment' },

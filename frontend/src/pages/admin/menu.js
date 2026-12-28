@@ -14,7 +14,6 @@ export const MENU = [
     pages: [
       { path: '/admin/products', icon: '📦', name: ['สินค้าและสต็อก', 'Products & stock'], help: ['เพิ่มสินค้า แก้ราคา ใส่รูป และปรับจำนวนสต็อก', 'Add products, change prices and photos, adjust stock'], count: (s) => s?.lowStock.filter((p) => !p.stock).length },
       { path: '/admin/categories', icon: '🗂️', name: ['หมวดหมู่สินค้า', 'Categories'], help: ['เพิ่มหมวด เปิด/ปิดหมวด และจัดสินค้าเข้าหมวด', 'Add categories, open or close them and organise their products'] },
-      { path: '/admin/count', icon: '📋', name: ['ตรวจนับคลัง', 'Stock count'], help: ['เทียบจำนวนที่คลังนับได้กับในระบบ', 'Compare the warehouse count with the system'] },
       { path: '/admin/moves', icon: '🕘', name: ['ประวัติสต็อก', 'Stock history'], help: ['ทุกครั้งที่สต็อกเพิ่มหรือลด พร้อมเหตุผล', 'Every stock change and its reason'] },
       { path: '/admin/activity', icon: '📝', name: ['บันทึกกิจกรรม', 'Activity log'], help: ['ใครทำอะไรเมื่อไร: เพิ่ม แก้ ลบสินค้า คำสั่งซื้อ และการเคลม', 'Who did what and when: products, orders and claims'] },
     ],

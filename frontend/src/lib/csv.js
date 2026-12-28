@@ -14,18 +14,3 @@ export function downloadCsv(name, heads, rows) {
   a.click();
   URL.revokeObjectURL(url);
 }
-
-// อ่านไฟล์นับจากคลัง: คอลัมน์แรก SKU คอลัมน์สุดท้ายคือจำนวนที่นับได้
-export function parseCounts(textValue) {
-  const counts = new Map();
-  const bad = [];
-  textValue.replace(/^\uFEFF/, '').split(/\r?\n/).forEach((line, index) => {
-    if (!line.trim()) return;
-    const cells = line.split(/[,;\t]/).map((c) => c.trim().replace(/^"|"$/g, '').trim());
-    const sku = cells[0];
-    const qty = cells.at(-1);
-    if (cells.length > 1 && /^\d+$/.test(qty)) counts.set(sku, (counts.get(sku) || 0) + Number(qty));
-    else if (index > 0 && qty !== '') bad.push(index + 1);
-  });
-  return { counts, bad };
-}

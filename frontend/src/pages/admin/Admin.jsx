@@ -21,7 +21,6 @@ import Products from './Products.jsx';
 import Reports from './Reports.jsx';
 import Service from './Service.jsx';
 import Sets from './Sets.jsx';
-import StockCount from './StockCount.jsx';
 import Tiles from './Tiles.jsx';
 import { MENU } from './menu.js';
 
@@ -150,7 +149,6 @@ export default function Admin() {
               <Route path="reviews" element={<Reviews handle={handle} />} />
               <Route path="service" element={<Service handle={handle} toast={toast} />} />
               <Route path="sales" element={<Reports handle={handle} />} />
-              <Route path="count" element={<StockCount handle={handle} toast={toast} />} />
               <Route path="activity" element={<Activity handle={handle} />} />
               <Route path="moves" element={<Moves handle={handle} />} />
             </Routes>
