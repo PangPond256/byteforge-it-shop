@@ -1,0 +1,122 @@
+// โครงหน้าร้าน: แถบบน เส้นทางหน้า และแชต
+import { useCallback, useEffect, useState } from 'react';
+import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import Bell from '../../components/Bell.jsx';
+import Chat from '../../components/chat/Chat.jsx';
+import Footer from '../../components/Footer.jsx';
+import Sidebar from '../../components/Sidebar.jsx';
+import { CartIcon, SearchIcon, UserIcon } from '../../components/icons.jsx';
+import { useCompare } from '../../hooks/useCompare.js';
+import { useCart } from '../../hooks/useCart.js';
+import { useToast } from '../../hooks/useToast.jsx';
+import { LangSwitch, useLang } from '../../i18n.jsx';
+import { api } from '../../lib/api.js';
+import Account from './Account.jsx';
+import Builder from './Builder.jsx';
+import Cart from './Cart.jsx';
+import Catalog from './Catalog.jsx';
+import Compare, { CompareBar } from './Compare.jsx';
+import Home from './Home.jsx';
+import Product from './Product.jsx';
+import Track from './Track.jsx';
+
+export default function Shop() {
+  const { t } = useLang();
+  const [products, setProducts] = useState(null);
+  const [build, setBuild] = useState({}); // { หมวด: id }
+  const [games, setGames] = useState([]); // เกมที่เลือกในหน้าจัดสเปค
+  const [lastOrder, setLastOrder] = useState(null);
+  const [toastView, toast] = useToast();
+  const [chatOpen, setChatOpen] = useState(false);
+  const [draft, setDraft] = useState('');
+  const cart = useCart(products, toast);
+  const compare = useCompare(products, toast);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]); // เปลี่ยนหน้าแล้วเริ่มจากบนสุด
+  const [me, setMe] = useState(); // undefined = กำลังโหลด, null = ยังไม่เข้าสู่ระบบ
+  useEffect(() => { api('/api/account/me').then((r) => setMe(r.customer)).catch(() => setMe(null)); }, []);
+
+  const reload = useCallback(
+    () => api('/api/products').then(setProducts).catch((e) => toast(e.message)), [toast]);
+  useEffect(() => { reload(); }, [reload]);
+
+  // แถบซ้ายอยู่เฉพาะหน้าเลือกสินค้า หน้าแรกเป็นหน้าร้านเต็มความกว้าง
+  const browsing = pathname === '/products' || pathname.startsWith('/product/');
+
+  const askAI = (question) => {
+    setDraft(question);
+    setChatOpen(true);
+  };
+  const search = (e) => {
+    e.preventDefault();
+    const q = new FormData(e.target).get('q').trim();
+    navigate(q ? `/products?q=${encodeURIComponent(q)}` : '/products');
+    e.target.reset();
+  };
+  const ordered = (order) => {
+    cart.clear();
+    setLastOrder(order);
+    reload();
+  };
+
+  return (
+    <>
+      <header className="shop-header">
+        <Link className="logo" to="/">Byte<b>Forge</b></Link>
+        <form className="search" role="search" onSubmit={search}>
+          <input type="search" name="q" aria-label={t('ค้นหาสินค้า', 'Search products')}
+            placeholder={t('ค้นหาสินค้า แบรนด์ หรือ SKU', 'Search products, brands or SKU')} />
+          <button aria-label={t('ค้นหา', 'Search')}><SearchIcon /></button>
+        </form>
+        <div className="actions">
+          <NavLink to="/account" className="icon-link" title={me ? me.name : t('เข้าสู่ระบบ / สมัครสมาชิก', 'Sign in / sign up')}>
+            <UserIcon /><small>{me ? me.name.split(' ')[0] : t('สมาชิก', 'Sign in')}</small>
+          </NavLink>
+          {me && <Bell key={me.phone} url="/api/account/notifications" link={() => '/account'} />}
+          <NavLink to="/cart" className="icon-link" title={t('ตะกร้าสินค้า', 'Cart')}>
+            <CartIcon /><small>{t('ตะกร้า', 'Cart')}</small>
+            {cart.count > 0 && <span className="badge">{cart.count}</span>}
+          </NavLink>
+          <LangSwitch />
+        </div>
+        <nav>
+          <NavLink to="/" end>{t('หน้าแรก', 'Home')}</NavLink>
+          <NavLink to="/products">{t('สินค้า', 'Products')}</NavLink>
+          <NavLink to="/build">{t('จัดสเปคคอม', 'PC builder')}</NavLink>
+          <NavLink to="/track">{t('คำสั่งซื้อและประกัน', 'Orders & warranty')}</NavLink>
+        </nav>
+      </header>
+      <div className={browsing && products ? 'shell with-side' : pathname === '/' ? 'shell home' : 'shell'}>
+      {browsing && products && <Sidebar products={products} />}
+      <main>
+        {!products ? <p className="muted">{t('กำลังโหลด…', 'Loading…')}</p> : (
+          <Routes>
+            <Route index element={<Home products={products} add={cart.add} compare={compare} openChat={() => setChatOpen(true)} setBuild={setBuild} />} />
+            <Route path="products" element={<Catalog products={products} add={cart.add} compare={compare} />} />
+            <Route path="compare" element={<Compare compare={compare} add={cart.add} />} />
+            <Route path="account" element={<Account me={me} setMe={setMe} toast={toast} />} />
+            <Route path="product/:id" element={<Product products={products} add={cart.add} compare={compare} askAI={askAI} />} />
+            <Route path="build" element={
+              <Builder products={products} build={build} setBuild={setBuild} add={cart.add} games={games} setGames={setGames} />} />
+            <Route path="cart" element={
+              <Cart rows={cart.rows} setQty={cart.setQty} toast={toast} reload={reload} done={ordered} me={me} />} />
+            <Route path="track" element={<Track lastOrder={lastOrder} />} />
+            <Route path="*" element={<p>{t('ไม่พบหน้าที่ต้องการ', 'Page not found')}</p>} />
+          </Routes>
+        )}
+      </main>
+      </div>
+      <Footer />
+      <CompareBar compare={compare} />
+      <Chat url="/api/chat" title={t('ถามผู้ช่วย AI', 'Ask the AI')} products={products} add={cart.add}
+        open={chatOpen} setOpen={setChatOpen} draft={draft} setDraft={setDraft}
+        suggestions={[
+          t('มีการ์ดจอรุ่นไหนบ้าง', 'Which graphics cards do you have?'),
+          t('งบ 30,000 จัดคอมเล่นเกมให้หน่อย', 'Build me a gaming PC for 30,000 baht'),
+          t('แรมในร้านมีแบบไหนบ้าง', 'What RAM do you sell?'),
+        ]} />
+      {toastView}
+    </>
+  );
+}

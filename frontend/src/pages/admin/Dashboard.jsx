@@ -1,0 +1,59 @@
+import { Link } from 'react-router-dom';
+import { Table } from '../../components/Table.jsx';
+import { useLang } from '../../i18n.jsx';
+import { baht } from '../../lib/format.js';
+
+export default function Dashboard({ summary: s }) {
+  const { t } = useLang();
+  if (!s) return null;
+  // [จำนวน, ชื่องาน, ปุ่ม, ลิงก์]
+  const todo = [
+    [s.slips, t('สลิปรอตรวจ', 'Slips to check'), t('ตรวจสลิป', 'Check slips'), '/admin/orders?status=slips'],
+    [s.toShip, t('คำสั่งซื้อรอจัดส่ง', 'Orders to ship'), t('ไปจัดส่ง', 'Ship them'), '/admin/orders?status=ship'],
+    [s.disputed, t('ลูกค้าแจ้งปัญหา', 'Problem reports'), t('ดูปัญหา', 'Review'), '/admin/orders?status=disputed'],
+    [s.claims, t('เรื่องเคลมที่ยังเปิด', 'Open claims'), t('จัดการเคลม', 'Handle claims'), '/admin/claims'],
+    [s.lowStock.length, t('สินค้าใกล้หมด (≤ 5)', 'Low stock (≤ 5)'), t('เติมสต็อก', 'Restock'), '/admin/products?filter=low'],
+  ].filter(([n]) => n > 0);
+  const stats = [
+    [t('ยอดขาย (รับเป็นรายได้แล้ว)', 'Sales (released)'), baht(s.sales)],
+    [t('เงินพักไว้ให้ลูกค้า', 'Money on hold'), baht(s.held)],
+    [t('คำสั่งซื้อรอชำระ', 'Orders awaiting payment'), s.pending],
+    [t('สินค้าที่เปิดขาย', 'Products on sale'), s.products],
+  ];
+  return (
+    <>
+      <h3>{t('ต้องทำ', 'To do')}</h3>
+      {todo.length ? (
+        <div className="todo">
+          {todo.map(([n, name, action, to]) => (
+            <Link key={to} to={to} className="panel">
+              <b>{n}</b><span>{name}</span><em>{action} →</em>
+            </Link>
+          ))}
+        </div>
+      ) : <p className="success">✓ {t('ไม่มีงานค้าง', 'Nothing waiting')}</p>}
+
+      <h3>{t('ตัวเลขร้าน', 'Shop numbers')}</h3>
+      <div className="stats">
+        {stats.map(([label, value]) => (
+          <div className="panel" key={label}><small>{label}</small><b>{value}</b></div>
+        ))}
+      </div>
+      {s.mismatches.length ? (
+        <p className="error">{t('พบสต็อกไม่ตรงกับประวัติ', 'Stock does not match history')}: {s.mismatches.map((m) => `${m.sku} (${m.stock} / ${m.ledger})`).join(', ')}</p>
+      ) : (
+        <p className="success">✓ {t('ตรวจอัตโนมัติ: สต็อกทุกรายการตรงกับประวัติการรับเข้า-ขายออก', 'Automatic check: every stock level matches its movement history')}</p>
+      )}
+      {s.lowStock.length > 0 && (
+        <>
+          <h3>{t('สินค้าใกล้หมด', 'Low stock')}</h3>
+          <Table heads={['SKU', t('สินค้า', 'Product'), t('คงเหลือ', 'Left')]}>
+            {s.lowStock.map((p) => (
+              <tr key={p.sku}><td>{p.sku}</td><td>{p.name}</td><td>{p.stock}</td></tr>
+            ))}
+          </Table>
+        </>
+      )}
+    </>
+  );
+}

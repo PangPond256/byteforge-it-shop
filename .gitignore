@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+*.log
+.env.*
+!.env.example
+# ไฟล์สำรองฐานข้อมูลมีข้อมูลลูกค้า ห้ามขึ้น git
+backups/
+byteforge-*.sql

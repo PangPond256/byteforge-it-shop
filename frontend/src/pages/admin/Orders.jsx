@@ -1,0 +1,110 @@
+import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Table } from '../../components/Table.jsx';
+import { useData } from '../../hooks/useData.js';
+import { useLang } from '../../i18n.jsx';
+import { api } from '../../lib/api.js';
+import { baht, time } from '../../lib/format.js';
+import { PAYMENTS, STATUS, nextStatuses, statusName } from '../../../../shared/catalog.js';
+
+export default function Orders({ handle, onChange }) {
+  const { lang, t } = useLang();
+  const [orders, reload] = useData('/api/admin/orders', handle);
+  const [q, setQ] = useState('');
+  const [params, setParams] = useSearchParams();
+  const status = params.get('status') ?? 'all';
+
+  const TABS = [
+    ['all', t('ทั้งหมด', 'All'), () => true],
+    ['slips', t('สลิปรอตรวจ', 'Slips to check'), (o) => o.status === 'pending' && o.payment === 'transfer' && o.has_slip],
+    ['ship', t('รอจัดส่ง', 'To ship'), (o) => o.status === 'paid' || (o.status === 'pending' && o.payment === 'cod')],
+    ['disputed', t('แจ้งปัญหา', 'Problems'), (o) => o.status === 'disputed'],
+    ['unpaid', t('รอลูกค้าโอน', 'Awaiting transfer'), (o) => o.status === 'pending' && o.payment === 'transfer' && !o.has_slip],
+    ['shipped', t('จัดส่งแล้ว', 'Shipped'), (o) => o.status === 'shipped'],
+    ['completed', t('สำเร็จ', 'Completed'), (o) => o.status === 'completed'],
+    ['cancelled', t('ยกเลิก', 'Cancelled'), (o) => o.status === 'cancelled'],
+  ];
+  const match = (TABS.find(([key]) => key === status) ?? TABS[0])[2];
+  const list = orders?.filter((o) => match(o) && `${o.code} ${o.customer} ${o.phone}`.toLowerCase().includes(q.toLowerCase()));
+
+  // โอนเงิน: ใช้คำที่บอกว่าเกิดอะไรกับเงินที่พักไว้
+  function label(o, s) {
+    if (s === 'shipped') return t(statusName({ ...o, status: s }));
+    if (o.payment === 'transfer') {
+      if (s === 'paid') return t('รับเงินแล้ว (พักไว้)', 'Money received (hold)');
+      if (s === 'completed') return t('ปล่อยเงินให้ร้าน', 'Release money to shop');
+      if (s === 'cancelled' && o.held_at) return t('คืนเงินลูกค้า', 'Refund customer');
+    }
+    return t(STATUS[s]);
+  }
+
+  function question(o, s) {
+    if (s === 'completed' && o.payment === 'transfer') return t('ปล่อยเงินที่พักไว้ให้ร้านและปิดคำสั่งซื้อ?', 'Release the held money and close this order?');
+    if (s !== 'cancelled') return null;
+    if (o.status === 'disputed') return t('คืนเงินลูกค้า? สต็อกจะไม่เพิ่มเอง ให้ปรับเมื่อได้ของคืน (ต้องโอนเงินคืนเองผ่านธนาคาร)', 'Refund? Stock is not restored; adjust it when the goods arrive. Send the money back through your bank.');
+    if (o.held_at) return t('ยกเลิก คืนสต็อก และคืนเงินลูกค้า? (ต้องโอนเงินคืนเองผ่านธนาคาร)', 'Cancel, restock and refund? Send the money back through your bank.');
+    return t('ยกเลิกคำสั่งซื้อและคืนสต็อก?', 'Cancel this order and return the stock?');
+  }
+
+  async function change(order, status) {
+    const ask = question(order, status);
+    if (ask && !confirm(ask)) return;
+    let tracking = '';
+    if (status === 'shipped' && order.shipping_method !== 'pickup') {
+      tracking = prompt(t('ขนส่งและเลขพัสดุ (เว้นว่างได้)', 'Carrier and tracking number (optional)'), '');
+      if (tracking === null) return; // กดยกเลิก
+    }
+    try {
+      await api(`/api/admin/orders/${order.id}/status`, { status, tracking });
+    } catch (err) {
+      handle(err);
+    }
+    reload();
+    onChange?.();
+  }
+
+  return (
+    <>
+      <div className="toolbar">
+        <input type="search" placeholder={t('ค้นหาเลขคำสั่งซื้อ ชื่อ หรือเบอร์โทร', 'Search order number, name or phone')} value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
+      <div className="tabs">
+        {TABS.map(([key, label, test]) => (
+          <button key={key} className={key === status ? 'on' : ''} aria-pressed={key === status}
+            onClick={() => setParams(key === 'all' ? {} : { status: key }, { replace: true })}>
+            {label} <b>{orders?.filter(test).length ?? 0}</b>
+          </button>
+        ))}
+      </div>
+    <Table heads={[t('เลขที่ / เวลา', 'Number / time'), t('ลูกค้า', 'Customer'), t('รายการ', 'Items'), t('ยอด', 'Amount'), t('สถานะ', 'Status'), t('เปลี่ยนเป็น', 'Change to')]}>
+      {list?.map((o) => (
+        <tr key={o.id}>
+          <td>{o.code}<br /><small className="muted">{time(o.created_at, lang)}</small></td>
+          <td>{o.customer}<br />{o.phone}<br /><small>{o.shipping_method === 'pickup' ? <b>{t('รับที่ร้าน', 'Store pickup')}</b> : o.address}</small></td>
+          <td>{o.items.map((i, n) => <div key={n}>{i.name} × {i.qty}</div>)}</td>
+          <td>
+            {baht(o.total)}<br />
+            {o.shipping_fee > 0 && <><small className="muted">{t('รวมค่าส่ง', 'incl. shipping')} {baht(o.shipping_fee)}</small><br /></>}
+            <small>{t(PAYMENTS[o.payment])}</small>
+            {o.has_slip && <><br /><a href={`/api/admin/orders/${o.id}/slip`} target="_blank" rel="noreferrer">{t('ดูสลิป', 'View slip')}</a></>}
+          </td>
+          <td>
+            <span className={`tag ${o.status}`}>{t(statusName(o))}</span>
+            {o.tracking && <div><small>{o.tracking}</small></div>}
+            {o.problem && <div className="error">{o.problem}</div>}
+          </td>
+          <td>
+            {nextStatuses(o).map((s) => (
+              <button key={s} className={s === 'cancelled' ? 'secondary' : ''} onClick={() => change(o, s)}>
+                {label(o, s)}
+              </button>
+            ))}
+            {o.status === 'shipped' && !nextStatuses(o).length && <small className="muted">{t('รอลูกค้ายืนยันรับของ', 'Waiting for the customer to confirm')}</small>}
+          </td>
+        </tr>
+      ))}
+    </Table>
+      {list && !list.length && <p className="muted empty">{t('ไม่มีคำสั่งซื้อในกลุ่มนี้', 'No orders in this group')}</p>}
+    </>
+  );
+}

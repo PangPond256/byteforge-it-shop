@@ -1,0 +1,58 @@
+/* พื้นฐาน: โครงหน้า ปุ่ม ฟอร์ม ตาราง และส่วนที่ใช้ร่วมกัน */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", "Leelawadee UI", sans-serif; background: #f3f5f9; color: #182033; }
+header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 14px 24px; background: #111a33; color: #fff; }
+header a { color: #fff; text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+nav a.active { border-bottom: 2px solid #ff8a1f; }
+.logo { font-size: 22px; font-weight: 700; }
+.logo b { color: #ff8a1f; }
+.badge { background: #ff8a1f; color: #111a33; border-radius: 10px; padding: 0 8px; font-size: 13px; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+input, select, textarea, button { font: inherit; padding: 9px 12px; border: 1px solid #c8cfdd; border-radius: 8px; }
+button { background: #ff8a1f; border-color: #ff8a1f; color: #111a33; font-weight: 600; cursor: pointer; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.secondary, .chips button { background: #fff; border-color: #c8cfdd; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.toolbar input[type=search] { flex: 1; min-width: 200px; }
+.muted { color: #697289; }
+.error { color: #c02626; }
+.success { background: #e3f6e8; padding: 12px; border-radius: 8px; }
+.form { display: flex; flex-direction: column; gap: 10px; max-width: 420px; }
+.tag { font-size: 13px; padding: 2px 10px; border-radius: 10px; background: #e5e9f2; white-space: nowrap; }
+.tag.paid, .tag.completed { background: #d8f3df; }
+.tag.shipped { background: #dbe8ff; }
+.tag.cancelled { background: #fbdddd; }
+.tag.disputed { background: #ffe6bf; }
+.scroll { overflow-x: auto; margin-top: 12px; }
+table { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #e5e9f2; vertical-align: top; }
+/* แจ้งเตือนอยู่ด้านบนกลางจอ ไม่ทับปุ่มแชตและแถบเปรียบเทียบที่มุมล่าง */
+.toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); text-align: center; box-shadow: 0 6px 20px #0004; background: #111a33; color: #fff; padding: 12px 18px; border-radius: 8px; z-index: 35; }
+.credit { margin: 6px 0 0; font-size: 11px; color: #6b7488; }
+.credit a { color: inherit; }
+.gallery { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.gallery img { width: 70px; height: 70px; object-fit: contain; display: block; }
+.gallery button { background: #fff; border-color: #c8cfdd; padding: 3px; }
+.gallery button.on { border: 2px solid #ff8a1f; }
+.gallery figure { margin: 0; text-align: center; }
+.lang { display: inline-flex; gap: 2px; }
+.lang button { background: transparent; border-color: #4a5478; color: #fff; padding: 3px 9px; font-size: 13px; }
+.lang button.on { background: #ff8a1f; border-color: #ff8a1f; color: #111a33; }
+.card, .panel { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 1px 4px #0001; }
+.badge { position: absolute; top: -4px; right: -6px; }
+button.dark { background: #111a33; border-color: #111a33; color: #fff; }
+button:focus-visible, a:focus-visible { outline: 3px solid #5b8cff; outline-offset: 2px; }
+/* กระดิ่งแจ้งเตือน */
+.bell { position: relative; }
+.bell-button { position: relative; background: none; border: 0; color: #fff; padding: 6px 8px; display: flex; align-items: center; }
+.bell-button .badge { position: absolute; top: -2px; right: -2px; font-size: 11px; line-height: 16px; padding: 0 5px; }
+.bell-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: 340px; max-height: 70vh; overflow-y: auto; background: #fff; color: #182033; border-radius: 12px; box-shadow: 0 8px 32px #0004; padding: 8px; text-align: left; }
+.bell-panel > b { display: block; padding: 6px 8px; }
+.bell-panel p { padding: 0 8px; }
+.bell .bell-panel a { display: flex; gap: 10px; padding: 9px 8px; border-radius: 8px; border-top: 1px solid #eef1f7; color: #182033; text-decoration: none; font-size: 14px; }
+.bell .bell-panel a:hover { background: #f0f3fa; }
+.bell .bell-panel a.unread { background: #fff3e0; }
+.bell .bell-panel a > span:last-child { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.bell-panel small { color: #697289; font-size: 12px; }
+@media (max-width: 700px) { .bell-panel { position: fixed; left: 8px; right: 8px; top: 62px; width: auto; max-height: calc(100dvh - 80px); } }

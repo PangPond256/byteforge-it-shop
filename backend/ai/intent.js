@@ -1,0 +1,49 @@
+// ตีความข้อความของลูกค้าด้วยโค้ด: พูดถึงสินค้าอะไร ขอจัดสเปคไหม ใช้ภาษาอะไร
+const KEYWORDS = {
+  notebook: ['โน้ตบุ๊ก', 'โน้ตบุ๊ค', 'โน๊ตบุ๊ก', 'โน๊ตบุ๊ค', 'โน็ตบุ๊ก', 'โน๊ตบุค', 'โน้ตบุค', 'แล็ปท็อป', 'แลปท็อป', 'แล็บท็อป', 'notebook', 'laptop'],
+  cpu: ['ซีพียู', 'โปรเซสเซอร์', 'cpu', 'processor'],
+  mainboard: ['เมนบอร์ด', 'มาเธอร์บอร์ด', 'mainboard', 'motherboard'],
+  ram: ['แรม', 'ram', 'memory'],
+  gpu: ['การ์ดจอ', 'gpu', 'graphics card', 'graphic card', 'video card'],
+  storage: ['ฮาร์ดดิส', 'ssd', 'hdd', 'storage', 'hard disk', 'hard drive'],
+  psu: ['พาวเวอร์', 'psu', 'power supply'],
+  case: ['เคส', 'case', 'cases'],
+  cooler: ['ระบายความร้อน', 'ซิงค์', 'พัดลม', 'cooler', 'cooling'],
+  monitor: ['จอมอนิเตอร์', 'มอนิเตอร์', 'จอคอม', 'monitor', 'monitors'],
+  gear: ['คีย์บอร์ด', 'เมาส์', 'อุปกรณ์เสริม', 'keyboard', 'mouse', 'accessories'],
+};
+
+// คำอังกฤษต้องตรงทั้งคำ (ram ต้องไม่ไปตรงกับ program)
+const mentions = (text, word) => (/^[a-z ]+$/.test(word)
+  ? new RegExp(`(^|[^a-z])${word}s?($|[^a-z])`).test(text)
+  : text.includes(word));
+
+export const mentionedCategories = (text) => Object.keys(KEYWORDS)
+  .filter((c) => KEYWORDS[c].some((w) => mentions(text.toLowerCase(), w)));
+
+export const namedProducts = (text, products) => {
+  const t = text.toLowerCase();
+  return products.filter((p) => mentions(t, p.name.toLowerCase()) || t.includes(p.sku.toLowerCase()));
+};
+
+// สินค้าที่ถูกเอ่ยชื่อ/SKU มาก่อน ตามด้วยสินค้าในหมวดที่พูดถึง
+export function matchProducts(text, products) {
+  const cats = mentionedCategories(text);
+  return [...new Set([...namedProducts(text, products), ...products.filter((p) => cats.includes(p.category))])];
+}
+
+// ลูกค้าขอจัดสเปคพร้อมงบหรือไม่ คืน { use, budget } หรือ null
+export function buildRequest(text) {
+  const t = text.toLowerCase().replace(/(\d),(?=\d{3})/g, '$1');
+  // โน้ตบุ๊กเป็นเครื่องสำเร็จ ไม่ใช่การจัดสเปคคอม
+  if (mentionedCategories(t).includes('notebook')) return null;
+  if (!/จัด|สเปค|สเปก|ประกอบคอม|งบ|build|budget|spec|setup/.test(t)) return null;
+  const amounts = t.match(/(\d+(?:\.\d+)?)\s*(k|หมื่น|พัน)?/g)
+    ?.map((s) => parseFloat(s) * (/หมื่น/.test(s) ? 10000 : /k|พัน/.test(s) ? 1000 : 1))
+    .filter((n) => n >= 3000 && n <= 1_000_000);
+  if (!amounts?.length) return null;
+  let use = 'gaming';
+  if (/ตัดต่อ|กราฟิก|video|edit|render|design/.test(t)) use = 'creator';
+  else if (!/เกม|game|gaming/.test(t) && /เอกสาร|เรียน|ทำงาน|office|study|work/.test(t)) use = 'office';
+  return { use, budget: Math.max(...amounts) };
+}

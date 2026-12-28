@@ -1,0 +1,87 @@
+import { useState } from 'react';
+import CategoryIcon from '../../components/CategoryIcon.jsx';
+import { ProductCard } from '../../components/product.jsx';
+import ProductRow from '../../components/ProductRow.jsx';
+import { useFilters } from '../../hooks/useFilters.js';
+import { useLang } from '../../i18n.jsx';
+import { baht } from '../../lib/format.js';
+import { CATEGORIES } from '../../../../shared/catalog.js';
+
+export default function Catalog({ products, add, compare }) {
+  const { t } = useLang();
+  const filters = useFilters();
+  const { category, q, brands, min, max } = filters;
+  const [sort, setSort] = useState('');
+  const [inStock, setInStock] = useState(false);
+  const [view, setView] = useState(() => localStorage.getItem('view') === 'grid' ? 'grid' : 'list');
+  const choose = (next) => {
+    localStorage.setItem('view', next);
+    setView(next);
+  };
+  const Item = view === 'grid' ? ProductCard : ProductRow;
+
+  const list = products.filter((p) =>
+    (!category || p.category === category) &&
+    (!brands.length || brands.includes(p.brand)) &&
+    (!min || p.price >= Number(min)) &&
+    (!max || p.price <= Number(max)) &&
+    (!inStock || p.stock > 0) &&
+    `${p.name} ${p.brand} ${p.sku}`.toLowerCase().includes(q.trim().toLowerCase()));
+  if (sort) list.sort((a, b) => (sort === 'asc' ? a.price - b.price : b.price - a.price));
+
+  // ป้ายตัวกรองที่เลือกอยู่ กดเพื่อเอาออก
+  const active = [
+    q && { label: `"${q}"`, remove: () => filters.set('q', '') },
+    ...brands.map((b) => ({ label: b, remove: () => filters.toggleBrand(b) })),
+    min && { label: t(`ตั้งแต่ ${baht(Number(min))}`, `From ${baht(Number(min))}`), remove: () => filters.set('min', '') },
+    max && { label: t(`ไม่เกิน ${baht(Number(max))}`, `Up to ${baht(Number(max))}`), remove: () => filters.set('max', '') },
+  ].filter(Boolean);
+  const reset = () => { filters.clear(); setInStock(false); };
+
+  return (
+    <>
+      <header className="list-head">
+        <CategoryIcon category={CATEGORIES[category] ? category : 'all'} size={30} />
+        <div>
+          <h2>{CATEGORIES[category] ? t(CATEGORIES[category]) : t('สินค้าทั้งหมด', 'All products')}</h2>
+          <small className="muted">{t(`พบ ${list.length} รายการ`, `${list.length} products`)}</small>
+        </div>
+        <div className="view-switch" role="group" aria-label={t('รูปแบบการแสดง', 'View')}>
+          {[['list', '☰', t('รายการ', 'List')], ['grid', '▦', t('ตาราง', 'Grid')]].map(([key, icon, label]) => (
+            <button key={key} className={view === key ? 'on' : ''} aria-pressed={view === key} onClick={() => choose(key)}>
+              {icon} {label}
+            </button>
+          ))}
+        </div>
+      </header>
+      <div className="toolbar">
+        <input type="search" placeholder={t('ค้นหาชื่อ แบรนด์ หรือ SKU', 'Search name, brand or SKU')} value={q}
+          onChange={(e) => filters.set('q', e.target.value)} />
+        <select aria-label={t('เรียงลำดับ', 'Sort')} value={sort} onChange={(e) => setSort(e.target.value)}>
+          <option value="">{t('เรียงตามหมวด', 'By category')}</option>
+          <option value="asc">{t('ราคาต่ำ → สูง', 'Price: low → high')}</option>
+          <option value="desc">{t('ราคาสูง → ต่ำ', 'Price: high → low')}</option>
+        </select>
+        <label>
+          <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} />
+          {' '}{t('เฉพาะมีสินค้า', 'In stock only')}
+        </label>
+      </div>
+      {active.length > 0 && (
+        <div className="chips">
+          {active.map((f) => <button key={f.label} onClick={f.remove}>{f.label} ✕</button>)}
+          <button onClick={reset}>{t('ล้างทั้งหมด', 'Clear all')}</button>
+        </div>
+      )}
+      <div className={view === 'grid' ? 'grid' : 'rows'}>
+        {list.map((p) => <Item key={p.id} product={p} add={add} compare={compare} />)}
+      </div>
+      {!products.length && <p className="muted">{t('ร้านยังไม่มีสินค้า กรุณาแวะมาใหม่', 'No products yet, please check back soon')}</p>}
+      {!list.length && products.length > 0 && (
+        <p>{t('ไม่พบสินค้าที่ตรงกับตัวกรอง', 'No products match these filters')}{' '}
+          <button className="secondary" onClick={reset}>{t('ล้างตัวกรอง', 'Clear filters')}</button>
+        </p>
+      )}
+    </>
+  );
+}

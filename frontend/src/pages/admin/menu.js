@@ -1,0 +1,28 @@
+// เมนูหลังบ้าน: ชื่อ คำอธิบายว่าหน้านี้ใช้ทำอะไร และตัวเลขงานค้าง
+export const MENU = [
+  {
+    title: ['งานประจำวัน', 'Daily work'],
+    pages: [
+      { path: '/admin', icon: '🏠', name: ['ภาพรวม', 'Overview'], help: ['งานที่ต้องทำวันนี้และตัวเลขสำคัญของร้าน', 'What needs doing today and the key numbers'] },
+      { path: '/admin/orders', icon: '🧾', name: ['คำสั่งซื้อ', 'Orders'], help: ['ตรวจสลิป จัดส่ง และปิดคำสั่งซื้อ กดปุ่ม "เปลี่ยนเป็น" เพื่อไปขั้นถัดไป', 'Check slips, ship and close orders. The "Change to" buttons move an order to its next step.'], count: (s) => s && s.slips + s.toShip + s.disputed },
+      { path: '/admin/claims', icon: '🛠', name: ['เคลมประกัน', 'Claims'], help: ['อัปเดตสถานะและพิมพ์ข้อความถึงลูกค้า ลูกค้าเห็นในหน้าเช็กคำสั่งซื้อ', 'Update status and leave a note; the customer sees it on the order tracking page'], count: (s) => s?.claims },
+    ],
+  },
+  {
+    title: ['สินค้าและคลัง', 'Products & stock'],
+    pages: [
+      { path: '/admin/products', icon: '📦', name: ['สินค้าและสต็อก', 'Products & stock'], help: ['เพิ่มสินค้า แก้ราคา ใส่รูป และปรับจำนวนสต็อก', 'Add products, change prices and photos, adjust stock'], count: (s) => s?.lowStock.length },
+      { path: '/admin/count', icon: '📋', name: ['ตรวจนับคลัง', 'Stock count'], help: ['เทียบจำนวนที่คลังนับได้กับในระบบ', 'Compare the warehouse count with the system'] },
+      { path: '/admin/moves', icon: '🕘', name: ['ประวัติสต็อก', 'Stock history'], help: ['ทุกครั้งที่สต็อกเพิ่มหรือลด พร้อมเหตุผล', 'Every stock change and its reason'] },
+      { path: '/admin/activity', icon: '📝', name: ['บันทึกกิจกรรม', 'Activity log'], help: ['ใครทำอะไรเมื่อไร: เพิ่ม แก้ ลบสินค้า คำสั่งซื้อ และการเคลม', 'Who did what and when: products, orders and claims'] },
+    ],
+  },
+  {
+    title: ['ตั้งค่าร้าน', 'Shop'],
+    pages: [
+      { path: '/admin/promotions', icon: '📣', name: ['สไลด์โปรโมชัน', 'Promotion slides'], help: ['ภาพสไลด์บนหน้าแรก ส่วนราคาลดตั้งที่หน้าสินค้า', 'The home page slides. Discounts are set on the product.'] },
+      { path: '/admin/service', icon: '🚚', name: ['ค่าส่งและประกัน', 'Shipping & warranty'], help: ['ค่าจัดส่ง การรับที่ร้าน และระยะประกันทั้งหมวด', 'Delivery fee, store pickup and category warranty'] },
+      { path: '/admin/sales', icon: '📈', name: ['รายงานยอดขาย', 'Sales report'], help: ['รายได้ตามช่วงวันที่ ดาวน์โหลดเป็น CSV ได้', 'Revenue for a date range, downloadable as CSV'] },
+    ],
+  },
+];

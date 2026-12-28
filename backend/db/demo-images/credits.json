@@ -1,0 +1,224 @@
+{
+ "CPU-001": {
+  "file": "p03.jpg",
+  "by": "Phiarc",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:AMD_Ryzen_5_5600X.jpg"
+ },
+ "CPU-002": {
+  "file": "p02.jpg",
+  "by": "photo: Qurren (talk) Taken with Canon PowerShot G9 X",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:AMD_Ryzen_7_5700X_1.jpg"
+ },
+ "CPU-003": {
+  "file": "p05.jpg",
+  "by": "Oligopolism",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Intel_Core_i5-8400.jpg"
+ },
+ "CPU-004": {
+  "file": "p00.jpg",
+  "by": "Michael Wolf (Webseite)",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:AMD_Ryzen_1800X_DSC_0251.jpg"
+ },
+ "CPU-005": {
+  "file": "p01.jpg",
+  "by": "Fritzchens Fritz",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:AMD_Ryzen_5_2600_(39851733273).jpg"
+ },
+ "MB-001": {
+  "file": "p07.jpg",
+  "by": "Jacek Halicki",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:2023_P%C5%82yta_g%C5%82%C3%B3wna_ASRock_A320M-DVS.jpg"
+ },
+ "MB-002": {
+  "file": "p07.jpg",
+  "by": "Jacek Halicki",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:2023_P%C5%82yta_g%C5%82%C3%B3wna_ASRock_A320M-DVS.jpg"
+ },
+ "MB-003": {
+  "file": "p08.jpg",
+  "by": "Jacek Halicki",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:2023_P%C5%82yta_g%C5%82%C3%B3wna_Asus_ROG_STRIX_Z690-A_GAMING_WIFI.jpg"
+ },
+ "MB-004": {
+  "file": "p08.jpg",
+  "by": "Jacek Halicki",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:2023_P%C5%82yta_g%C5%82%C3%B3wna_Asus_ROG_STRIX_Z690-A_GAMING_WIFI.jpg"
+ },
+ "RAM-001": {
+  "file": "p09.jpg",
+  "by": "Jacek Halicki",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:2014_Corsair_Vengeance_2x4GB,_1600MHz.jpg"
+ },
+ "RAM-002": {
+  "file": "p10.jpg",
+  "by": "Jacek Halicki",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:2014_Corsair_Vengeance_4GB,_1600MHz.jpg"
+ },
+ "RAM-003": {
+  "file": "p09.jpg",
+  "by": "Jacek Halicki",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:2014_Corsair_Vengeance_2x4GB,_1600MHz.jpg"
+ },
+ "RAM-004": {
+  "file": "p10.jpg",
+  "by": "Jacek Halicki",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:2014_Corsair_Vengeance_4GB,_1600MHz.jpg"
+ },
+ "GPU-001": {
+  "file": "p13.jpg",
+  "by": "ITEagle Europe - Sebastiaan Broekhoven",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:MSI_GeForce_GTX_1050_Ti_4GT_OC_-_three-quarter_view.jpg"
+ },
+ "GPU-002": {
+  "file": "p11.jpg",
+  "by": "Adam Kapetanakis",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:RTX_3090_Founders_Edition.jpg"
+ },
+ "GPU-003": {
+  "file": "p12.jpg",
+  "by": "TheStriker",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:MSI_GeForce_RTX_3070_VENTUS_3X_OC.jpg"
+ },
+ "GPU-004": {
+  "file": "p15.jpg",
+  "by": "PantheraLeo1359531",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:MSI_GeForce_RTX_2080_VENTUS_OC_DSC6358.jpg"
+ },
+ "SSD-001": {
+  "file": "p17.jpg",
+  "by": "Jacek Halicki",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:2023_Dysk_SSD_Kingston_NV2_2TB.jpg"
+ },
+ "SSD-002": {
+  "file": "p19.jpg",
+  "by": "Jacek Halicki",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:2017_Dysk_SSD_Plextor_M8Pe(Y)_256GB.jpg"
+ },
+ "SSD-003": {
+  "file": "p16.jpg",
+  "by": "Jacek Halicki",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:2023_Dysk_SSD_Patriot_P210_1TB.jpg"
+ },
+ "HDD-001": {
+  "file": "p20.jpg",
+  "by": "ITEagle Europe - Sebastiaan Broekhoven",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Seagate_BarraCuda_Compute_2TB_3.5-inch_SATA_HDD_-_top_view.jpg"
+ },
+ "PSU-001": {
+  "file": "p23.jpg",
+  "by": "Raimond Spekking",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Be_quiet!_BQT_L7-350W-1166.jpg"
+ },
+ "PSU-002": {
+  "file": "p22.jpg",
+  "by": "Raimond Spekking",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Be_quiet!_BQT_L7-350W-1162.jpg"
+ },
+ "PSU-003": {
+  "file": "p23.jpg",
+  "by": "Raimond Spekking",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Be_quiet!_BQT_L7-350W-1166.jpg"
+ },
+ "CASE-001": {
+  "file": "p26.jpg",
+  "by": "FASTILY",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:NZXT_ATX_Case_1_2019-03-21.jpg"
+ },
+ "CASE-002": {
+  "file": "p24.jpg",
+  "by": "Saucy",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:NZXT_H500i_case_empty_10-13-2018.jpg"
+ },
+ "CASE-003": {
+  "file": "p25.jpg",
+  "by": "FASTILY",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Cooler_Master_Elite_Midnight_Black_Mini-ITX_Case_1_2019-02-16.jpg"
+ },
+ "COOL-001": {
+  "file": "p30.jpg",
+  "by": "Jacek Halicki",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:2023_Ch%C5%82odzenie_procesora_Endorfy_Fera_5_ARGB.jpg"
+ },
+ "COOL-002": {
+  "file": "p33.jpg",
+  "by": "Saucy",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:NZXT_Kraken_X52_cooler_in_H500i.jpg"
+ },
+ "COOL-003": {
+  "file": "p32.jpg",
+  "by": "Jacek Halicki",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:2023_Ch%C5%82odzenie_procesora_be_quiet!_Dark_Rock_Top_Flow_(1).jpg"
+ },
+ "MON-001": {
+  "file": "m00.jpg",
+  "by": "William Murphy",
+  "license": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Dell_U3415W_(1).jpg"
+ },
+ "MON-002": {
+  "file": "m06.jpg",
+  "by": "0Vista0",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:ViewSonic_VG2230wm.jpg"
+ },
+ "MON-003": {
+  "file": "m01.jpg",
+  "by": "William Murphy",
+  "license": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Dell_U3415W_monitor_and_Latitude_laptop_(1).jpg"
+ },
+ "GEAR-001": {
+  "file": "p38.jpg",
+  "by": "Foto: Jonn Leffmann",
+  "license": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Computer_keyboard_-_Tangentbord_-_2022.jpg"
+ },
+ "GEAR-002": {
+  "file": "p36.jpg",
+  "by": "Jacek Halicki",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:2023_Mysz_komputerowa_Logitech_G903_Lightspeed.jpg"
+ },
+ "GEAR-003": {
+  "file": "p39.jpg",
+  "by": "AaltoFablab",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Computer_keyboard,_low_profile,_white_(24311424330).jpg"
+ },
+ "GEAR-004": {
+  "file": "p41.jpg",
+  "by": "Jacek Halicki",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:2023_S%C5%82uchawki_Sennheiser_HD_540.jpg"
+ }
+}
