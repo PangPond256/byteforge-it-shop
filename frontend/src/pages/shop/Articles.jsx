@@ -20,27 +20,36 @@ function useDate() {
   return (value) => new Date(value).toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-GB', { dateStyle: 'long' });
 }
 
-export default function Articles() {
+// featured = การ์ดแรกใหญ่ สองใบถัดไปซ้อนด้านข้าง หัวข้อทับบนรูป
+export function ArticleCards({ articles, featured }) {
   const { lang, t } = useLang();
   const date = useDate();
-  const { data, error } = useContent('/api/articles');
   const pick = (a, key) => (lang === 'en' && a[`${key}_en`]) || a[key];
+  return (
+    <div className={featured && articles.length >= 3 ? 'articles featured' : 'articles'}>
+      {articles.map((a, i) => (
+        <Link key={a.id} to={`/articles/${a.id}`}>
+          {a.has_image ? <img src={picture(a)} alt="" /> : <span className="no-cover">📰</span>}
+          {featured && i === 0 && <span className="latest">{t('ล่าสุด', 'Latest')}</span>}
+          <b>{pick(a, 'title')}</b>
+          <small>{pick(a, 'excerpt')}…</small>
+          <em>{date(a.created_at)}</em>
+        </Link>
+      ))}
+    </div>
+  );
+}
 
+export default function Articles() {
+  const { t } = useLang();
+  const { data, error } = useContent('/api/articles');
   return (
     <>
       <h1>{t('บทความ', 'Articles')}</h1>
+      <p className="muted">{t('ความรู้เรื่องการเลือกซื้อและจัดสเปคคอม', 'Guides to buying and building a PC')}</p>
       {error && <p className="error">{error}</p>}
       {data && !data.length && <p className="muted">{t('ยังไม่มีบทความ', 'No articles yet')}</p>}
-      <div className="articles">
-        {data?.map((a) => (
-          <Link key={a.id} to={`/articles/${a.id}`}>
-            {a.has_image ? <img src={picture(a)} alt="" /> : <span className="no-cover">📰</span>}
-            <b>{pick(a, 'title')}</b>
-            <small>{pick(a, 'excerpt')}…</small>
-            <em>{date(a.created_at)}</em>
-          </Link>
-        ))}
-      </div>
+      {data && <ArticleCards articles={data} featured />}
     </>
   );
 }

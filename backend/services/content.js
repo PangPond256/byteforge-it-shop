@@ -9,7 +9,7 @@ export const SET_SQL = 'id, name, name_en, note, note_en, parts';
 export const ARTICLE_SQL = 'id, title, title_en, image IS NOT NULL AS has_image, image_rev, created_at';
 
 const optional = (value, max) => String(value ?? '').trim().slice(0, max);
-const slotNumber = (value) => integer(value, ['ช่องป้าย', 'tile slot'], 1, 2);
+const slotNumber = (value) => integer(value, ['ช่องป้าย', 'tile slot'], 1, 3);
 
 // table มาจากโค้ดเท่านั้น ไม่รับจากผู้ใช้
 export async function sendImage(db, res, table, key, id, { activeOnly = false } = {}) {

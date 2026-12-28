@@ -29,8 +29,14 @@ export function Price({ product: p, big }) {
   );
 }
 
+// สเปคสั้น ๆ บนการ์ด เอาจากข้อมูลจริงของสินค้า
+function specLine(p, lang) {
+  const specs = (lang === 'en' && p.specs_en?.length ? p.specs_en : p.specs) || [];
+  return [p.socket, p.ram_type, ...specs.filter(([name]) => name !== 'เหมาะกับ' && name !== 'Best for').map(([, value]) => value)].filter(Boolean).slice(0, 3).join(' · ');
+}
+
 export function ProductCard({ product: p, add, compare }) {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   return (
     <article className="card">
       <Link to={`/product/${p.id}`} className="card-media">
@@ -38,10 +44,11 @@ export function ProductCard({ product: p, add, compare }) {
         {p.list_price && <span className="ribbon">-{Math.round(100 - (p.price * 100) / p.list_price)}%</span>}
       </Link>
       <Heart product={p} />
-      <small className="muted">{p.brand} · {p.sku}</small>
+      <small className="muted">{p.brand}</small>
       <h3><Link to={`/product/${p.id}`}>{p.name}</Link></h3>
+      <p className="spec-line">{specLine(p, lang)}</p>
       <Rating value={p.rating} count={p.reviews} />
-      <Stock stock={p.stock} />
+      {p.stock <= 5 && <Stock stock={p.stock} />}
       <Price product={p} />
       <button disabled={!p.stock} onClick={() => add([p.id])}>{t('หยิบใส่ตะกร้า', 'Add to cart')}</button>
       {compare && (

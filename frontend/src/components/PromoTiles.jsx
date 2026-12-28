@@ -1,9 +1,9 @@
-// ป้ายโปรเล็ก 2 ช่องข้างสไลด์ ผู้ดูแลกำหนดเองได้ ช่องที่ไม่กำหนดระบบเลือกให้
+// ป้ายโปรเล็ก 3 ช่องใต้สไลด์ ผู้ดูแลกำหนดเองได้ ช่องที่ไม่กำหนดระบบเลือกให้
 import { Link } from 'react-router-dom';
 import { useLang } from '../i18n.jsx';
 import { baht } from '../lib/format.js';
 
-const THEMES = ['deal', 'build']; // สีตามช่อง
+const THEMES = ['deal', 'build', 'note']; // สีตามช่อง
 
 export default function PromoTiles({ products, custom = [] }) {
   const { lang, t } = useLang();
@@ -13,6 +13,8 @@ export default function PromoTiles({ products, custom = [] }) {
   const deal = [...shown].sort((a, b) => off(b) - off(a) || b.id - a.id)[0];
   const part = shown.filter((p) => p.category === 'gpu').sort((a, b) => b.price - a.price)[0];
 
+  const note = shown.filter((p) => p.category === 'notebook').sort((a, b) => a.price - b.price)[0];
+
   const auto = [
     deal && {
       to: `/product/${deal.id}`, image: `/api/images/${deal.images[0]}`, title: deal.name, more: baht(deal.price),
@@ -21,6 +23,10 @@ export default function PromoTiles({ products, custom = [] }) {
     {
       to: '/build', image: part && `/api/images/${part.images[0]}`,
       label: t('จัดสเปคคอม', 'PC builder'), title: t('บอกงบ เราจัดให้', 'Tell us your budget'), more: `${t('เริ่มเลย', 'Start')} →`,
+    },
+    note && {
+      to: '/products?category=notebook', image: `/api/images/${note.images[0]}`, label: t('โน้ตบุ๊ก', 'Notebooks'),
+      title: t('พร้อมใช้ ไม่ต้องประกอบ', 'Ready to use, no building'), more: t(`เริ่ม ${baht(note.price)}`, `From ${baht(note.price)}`),
     },
   ];
   const tiles = auto.map((fallback, i) => {

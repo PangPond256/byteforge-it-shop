@@ -1,4 +1,4 @@
-// ป้ายโปรเล็ก 2 ช่องข้างสไลด์: ปล่อยให้ระบบเลือก หรือกำหนดเอง
+// ป้ายโปรเล็ก 3 ช่องใต้สไลด์: ปล่อยให้ระบบเลือก หรือกำหนดเอง
 import { useState } from 'react';
 import { useData } from '../../hooks/useData.js';
 import { useLang } from '../../i18n.jsx';
@@ -9,10 +9,11 @@ export default function Tiles({ handle, toast }) {
   const { t } = useLang();
   const [tiles, reload] = useData('/api/admin/tiles', handle);
   const [editing, setEditing] = useState(null);
-  const names = [t('ช่องบน', 'Top tile'), t('ช่องล่าง', 'Bottom tile')];
+  const names = [t('ช่องซ้าย', 'Left tile'), t('ช่องกลาง', 'Middle tile'), t('ช่องขวา', 'Right tile')];
   const automatic = [
     t('ระบบเลือก: สินค้าลดแรงสุด หรือสินค้ามาใหม่', 'Automatic: biggest discount, or the newest product'),
     t('ระบบเลือก: ทางลัดไปจัดสเปคคอม', 'Automatic: PC builder shortcut'),
+    t('ระบบเลือก: ทางลัดไปโน้ตบุ๊ก', 'Automatic: notebook shortcut'),
   ];
 
   async function reset(slot) {
@@ -27,13 +28,13 @@ export default function Tiles({ handle, toast }) {
 
   return (
     <section className="admin-block">
-      <h2>{t('ป้ายโปรเล็กข้างสไลด์', 'Small promo tiles')}</h2>
+      <h2>{t('ป้ายโปรเล็กใต้สไลด์', 'Small promo tiles')}</h2>
       <div className="slide-cards">
-        {tiles && [1, 2].map((slot) => {
+        {tiles && [1, 2, 3].map((slot) => {
           const tile = tiles.find((x) => x.slot === slot);
           return (
             <article key={slot} className="slide-card">
-              <div className={`promo-tile ${slot === 1 ? 'deal' : 'build'}`}>
+              <div className={`promo-tile ${['deal', 'build', 'note'][slot - 1]}`}>
                 <span>
                   {tile?.label && <small>{tile.label}</small>}
                   <b>{tile ? tile.title : automatic[slot - 1]}</b>

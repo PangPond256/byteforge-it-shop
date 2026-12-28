@@ -8,7 +8,7 @@ import Footer from '../../components/Footer.jsx';
 import HeaderSearch from '../../components/HeaderSearch.jsx';
 import Sidebar from '../../components/Sidebar.jsx';
 import TopBar from '../../components/TopBar.jsx';
-import { CartIcon, UserIcon } from '../../components/icons.jsx';
+import { CartIcon, TruckIcon, UserIcon } from '../../components/icons.jsx';
 import { useCompare } from '../../hooks/useCompare.js';
 import { useCart } from '../../hooks/useCart.js';
 import { useToast } from '../../hooks/useToast.jsx';
@@ -96,6 +96,9 @@ export default function Shop() {
         {/* หน้าสินค้ามีช่องค้นหาของตัวเอง จึงไม่แสดงซ้ำ */}
         {pathname !== '/products' && <HeaderSearch products={products ?? []} />}
         <div className="actions">
+          <NavLink to="/track" className="icon-link" title={t('คำสั่งซื้อและประกัน', 'Orders & warranty')}>
+            <TruckIcon /><small>{t('ติดตาม', 'Track')}</small>
+          </NavLink>
           <NavLink to="/account" className="icon-link" onClick={openSignIn} title={me ? me.name || me.username : t('เข้าสู่ระบบ / สมัครสมาชิก', 'Sign in / sign up')}>
             <UserIcon /><small>{me ? (me.name.split(' ')[0] || me.username) : t('สมาชิก', 'Sign in')}</small>
           </NavLink>
@@ -113,8 +116,8 @@ export default function Shop() {
           <NavLink to="/build">{t('จัดสเปคคอม', 'PC builder')}</NavLink>
           <NavLink to="/sets">{t('เซตคอม', 'PC sets')}</NavLink>
           <NavLink to="/articles">{t('บทความ', 'Articles')}</NavLink>
-          <NavLink to="/track">{t('คำสั่งซื้อและประกัน', 'Orders & warranty')}</NavLink>
           <NavLink to="/wishlist">♥ {t('โปรด', 'Saved')}{wishlist.count > 0 && ` (${wishlist.count})`}</NavLink>
+          <NavLink to="/about">{t('ติดต่อเรา', 'Contact')}</NavLink>
         </nav>
       </header>
       <div className={browsing && products ? 'shell with-side' : ['/', '/build', '/sets'].includes(pathname) ? 'shell home' : 'shell'}>

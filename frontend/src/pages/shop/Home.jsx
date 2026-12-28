@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import BudgetPicks from '../../components/BudgetPicks.jsx';
+import { ArticleCards } from './Articles.jsx';
 import CategoryStrip from '../../components/CategoryStrip.jsx';
 import PromoSlider from '../../components/PromoSlider.jsx';
 import PromoTiles from '../../components/PromoTiles.jsx';
@@ -14,7 +15,7 @@ import { CATEGORIES, openCategories } from '../../../../shared/catalog.js';
 import { USES, recommend } from '../../../../shared/pcBuilder.js';
 
 // งบที่ใช้จัดเซตแนะนำ (ชุดสำนักงานเลือกชุดที่คุ้มที่สุดภายในงบ)
-const SETS = { office: 25000, gaming: 35000, creator: 60000 };
+const SETS = { office: 30000, gaming: 35000, creator: 60000 };
 
 function Shelf({ title, more, brands, products, add, compare }) {
   const { t } = useLang();
@@ -30,7 +31,7 @@ function Shelf({ title, more, brands, products, add, compare }) {
         )}
         {more && <Link to={more}>{t('ดูทั้งหมด', 'View all')} →</Link>}
       </div>
-      <div className="grid">{products.map((p) => <ProductCard key={p.id} product={p} add={add} compare={compare} />)}</div>
+      <div className="grid shelf">{products.map((p) => <ProductCard key={p.id} product={p} add={add} compare={compare} />)}</div>
     </section>
   );
 }
@@ -105,12 +106,14 @@ function ReadySets({ products, add, setBuild }) {
 export default function Home({ products, add, compare, openChat, setBuild }) {
   const { t } = useLang();
   const [home, setHome] = useState(); // undefined = กำลังโหลด
+  const [articles, setArticles] = useState([]);
+  useEffect(() => { api('/api/articles').then(setArticles).catch(() => {}); }, []);
   useEffect(() => { api('/api/home').then(setHome).catch(() => setHome({ banners: [], tiles: [], best: [] })); }, []);
 
   const byIds = (ids) => ids.map((id) => products.find((p) => p.id === id)).filter(Boolean);
   const discount = (p) => 1 - p.price / p.list_price;
   const sale = products.filter((p) => p.list_price && p.stock > 0).sort((a, b) => discount(b) - discount(a)).slice(0, 8);
-  const newest = products.filter((p) => p.stock > 0).sort((a, b) => b.id - a.id).slice(0, 4);
+  const newest = products.filter((p) => p.stock > 0).sort((a, b) => b.id - a.id).slice(0, 5);
   const shelf = { add, compare };
   // แบรนด์ที่มีของมากสุดในหมวด
   const brandsOf = (cat) => {
@@ -129,13 +132,22 @@ export default function Home({ products, add, compare, openChat, setBuild }) {
       <SaleRail products={sale} {...shelf} />
       <ReadySets products={products} add={add} setBuild={setBuild} />
       <BudgetPicks products={products} />
-      <Shelf title={t('ขายดีใน 30 วัน', 'Best sellers this month')} products={byIds(home?.best ?? [])} {...shelf} />
+      <Shelf title={t('ขายดีใน 30 วัน', 'Best sellers this month')} products={byIds(home?.best ?? []).slice(0, 5)} {...shelf} />
       <Shelf title={t('สินค้ามาใหม่', 'New arrivals')} more="/products" products={newest} {...shelf} />
       {['notebook', 'gpu', 'cpu', 'monitor', 'gear', ...openCategories().map(([k]) => k).filter((k) => k.startsWith('cat-'))].map((cat) => (
         <Shelf key={cat} title={t(CATEGORIES[cat])} more={`/products?category=${cat}`} brands={brandsOf(cat)} {...shelf}
-          products={products.filter((p) => p.category === cat && p.stock > 0).sort((a, b) => a.price - b.price).slice(0, 4)} />
+          products={products.filter((p) => p.category === cat && p.stock > 0).sort((a, b) => a.price - b.price).slice(0, 5)} />
       ))}
-      <Shelf title={t('ดูล่าสุด', 'Recently viewed')} products={byIds(recentIds()).slice(0, 4)} {...shelf} />
+      <Shelf title={t('ดูล่าสุด', 'Recently viewed')} products={byIds(recentIds()).slice(0, 5)} {...shelf} />
+      {articles.length > 0 && (
+        <section>
+          <div className="section-head">
+            <h2>{t('บทความแนะนำการเลือกซื้อ', 'Buying guides')}</h2>
+            <Link to="/articles">{t('ดูทั้งหมด', 'View all')} →</Link>
+          </div>
+          <ArticleCards articles={articles.slice(0, 3)} />
+        </section>
+      )}
       <section>
         <h2>{t('ทำไมต้อง ByteForge', 'Why ByteForge')}</h2>
         <div className="features">

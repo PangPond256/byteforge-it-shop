@@ -433,23 +433,20 @@ dialog.auth-dialog { margin: auto; border: 0; border-radius: 16px; padding: 0; w
 .budgets svg { color: #2c4388; }
 .budgets small { color: #697289; }
 /* สไลด์คู่กับป้ายโปรเล็ก */
-.hero { display: grid; gap: 14px; }
-.hero:has(> .slider) { grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .hero > .slider { margin: 0; }
 .hero .slide { height: 100%; }
-.promo-tiles { display: grid; grid-auto-rows: 1fr; gap: 14px; }
-.hero:not(:has(> .slider)) .promo-tiles { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.promo-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 .promo-tile { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; padding: 14px 16px; border-radius: 18px; color: #fff; text-decoration: none; overflow: hidden; }
 .promo-tile.deal { background: linear-gradient(135deg, #7c1d0c, #d9480f); }
 .promo-tile.build { background: linear-gradient(135deg, #111a33, #33509d); }
+.promo-tile.note { background: linear-gradient(135deg, #22103f, #5c38a8); }
 .promo-tile > span { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .promo-tile small { color: #ffd2a3; font-weight: 700; }
 .promo-tile b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; line-height: 1.35; }
 .promo-tile em { font-style: normal; font-weight: 700; }
 .promo-tile img { width: 38%; max-width: 110px; aspect-ratio: 1; object-fit: contain; flex: none; background: #fff; border-radius: 12px; padding: 4px; }
 @media (max-width: 900px) {
-  .hero:has(> .slider) { grid-template-columns: minmax(0, 1fr); }
-  .promo-tiles { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 }
 /* ปุ่มแบรนด์บนหัวชั้นสินค้า */
 .shelf-brands { display: flex; flex-wrap: wrap; gap: 6px; margin-right: auto; }
@@ -535,8 +532,60 @@ dialog.auth-dialog { margin: auto; border: 0; border-radius: 16px; padding: 0; w
 .article img { width: 100%; border-radius: 14px; }
 .article p { white-space: pre-line; }
 /* เกี่ยวกับร้าน */
-.info-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-.info-cards section { background: #fff; border-radius: 14px; padding: 4px 18px 8px; }
-.info-cards h2 { font-size: 17px; }
-.info-cards .lines { white-space: pre-line; }
 .sets:has(> .shop-set) { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+
+/* โครงหน้าแบบร้านใหญ่: เนื้อหากว้าง ชั้นสินค้าแถวละ 5 */
+.shell, .shell.home { max-width: 1240px; }
+.shell main { max-width: none; }
+.shell:not(.with-side) main { width: 100%; }
+.shell .section-head h2 { border-left: 4px solid #ff8a1f; padding-left: 10px; }
+.shelf { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.shelf .card button:not(.heart) { padding-inline: 4px; }
+@media (max-width: 1100px) { .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); } .shelf > :nth-child(n+5) { display: none; } }
+@media (max-width: 800px) { .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+
+/* การ์ดสินค้า: รูปจัตุรัส ชื่อไม่เกิน 3 บรรทัด สเปค 1 บรรทัด ราคาเด่นอยู่ล่าง */
+.card .thumb { height: auto; aspect-ratio: 1; }
+.card h3 { flex: none; font-size: 15px; line-height: 1.4; min-height: 4.2em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.spec-line { height: 2.8em; line-height: 1.4; margin: 0 0 auto; font-size: 12px; color: #697289; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ribbon { border-radius: 999px; }
+
+/* ไอคอนกลมบนหัวเว็บ และเมนูแถวสองชิดขวา */
+.shop-header .icon-link > svg { width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: #1f2b4d; }
+.shop-header .icon-link:hover > svg { background: #33509d; }
+@media (min-width: 901px) {
+  .shop-header:not(.compact) nav > .cat-menu { margin-right: auto; }
+}
+
+/* หน้าบทความ: ใบแรกใหญ่ สองใบข้าง หัวข้อทับบนรูป */
+.articles a { position: relative; }
+.latest { position: absolute; z-index: 1; top: 20px; right: 20px; background: #ff8a1f; color: #111a33; border-radius: 999px; padding: 3px 12px; font-size: 13px; font-weight: 700; }
+@media (min-width: 801px) {
+  .articles.featured { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .articles.featured > a { grid-column: span 2; }
+  .articles.featured > a:nth-child(1) { grid-column: span 4; grid-row: span 2; }
+  .articles.featured > a:nth-child(-n+3) { padding: 0; min-height: 200px; justify-content: flex-end; overflow: hidden; color: #fff; border: 0; }
+  .articles.featured > a:nth-child(-n+3) img, .articles.featured > a:nth-child(-n+3) .no-cover { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; border-radius: 0; }
+  .articles.featured > a:nth-child(-n+3)::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, #0b1020e6); }
+  .articles.featured > a:nth-child(-n+3) > :is(b, em) { position: relative; z-index: 1; padding: 0 14px; color: #fff; }
+  .articles.featured > a:nth-child(-n+3) > em { padding-bottom: 10px; margin: 0; }
+  .articles.featured > a:nth-child(-n+3) > small { display: none; }
+  .articles.featured > a:nth-child(1) b { font-size: 22px; }
+}
+
+/* หน้าข้อมูลร้าน: เมนูซ้าย เนื้อหาขวา */
+.info { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: start; }
+.info h1 { margin-top: 0; }
+.info-menu { display: flex; flex-direction: column; align-items: stretch; gap: 2px; background: #fff; border: 1px solid #e2e6ef; border-radius: 14px; padding: 10px; }
+.info-menu a { padding: 10px 12px; border-left: 3px solid transparent; color: inherit; text-decoration: none; }
+.info-menu a.on { border-left-color: #ff8a1f; background: #fff7ed; font-weight: 700; }
+.info .panel { padding: 22px; line-height: 1.7; }
+.info .lines { white-space: pre-line; }
+@media (max-width: 800px) {
+  .info { grid-template-columns: minmax(0, 1fr); }
+  .info-menu { flex-direction: row; flex-wrap: wrap; }
+}
+.shell .section-head h2 { margin-right: auto; }
+@media (max-width: 600px) { .band-sets .section-head { flex-wrap: wrap; } .band-sets .section-head h2 { flex-basis: 100%; } }
+.shell .section-head:has(.shelf-brands) h2 { margin-right: 0; }
+.shell .shelf-brands { margin-right: auto; }

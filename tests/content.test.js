@@ -37,7 +37,7 @@ test('ป้ายโปร เซตคอม และบทความ', asy
 
   // ป้ายโปร: ลิงก์ออกนอกเว็บไม่ได้ แก้ข้อความแล้วรูปเดิมยังอยู่ คืนค่าอัตโนมัติได้
   assert.equal((await send('/api/admin/tiles/1', { title: 'x', link: '//evil.example' })).status, 400);
-  assert.equal((await send('/api/admin/tiles/3', { title: 'x', link: '/build' })).status, 400);
+  assert.equal((await send('/api/admin/tiles/4', { title: 'x', link: '/build' })).status, 400);
   assert.equal((await send('/api/admin/tiles/1', { title: 'ดีล', link: '/build', image: PIXEL })).status, 200);
   await send('/api/admin/tiles/1', { title: 'ดีลใหม่', link: '/build' });
   let [tile] = (await send('/api/home')).data.tiles;

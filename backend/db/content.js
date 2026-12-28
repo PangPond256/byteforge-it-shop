@@ -3,7 +3,7 @@ export async function migrateContent(client) {
   await client.query(`
     -- มีแถว = ผู้ดูแลกำหนดช่องนั้นเอง ไม่มีแถว = ระบบเลือกให้
     CREATE TABLE IF NOT EXISTS promo_tiles (
-      slot      INTEGER PRIMARY KEY CHECK (slot IN (1, 2)),
+      slot      INTEGER PRIMARY KEY CHECK (slot BETWEEN 1 AND 3),
       title     TEXT NOT NULL,
       title_en  TEXT NOT NULL DEFAULT '',
       label     TEXT NOT NULL DEFAULT '',
@@ -13,6 +13,9 @@ export async function migrateContent(client) {
       mime      TEXT,
       image_rev INTEGER NOT NULL DEFAULT 0
     );
+    -- ฐานข้อมูลเดิมมีแค่ 2 ช่อง ขยายเป็น 3
+    ALTER TABLE promo_tiles DROP CONSTRAINT IF EXISTS promo_tiles_slot_check;
+    ALTER TABLE promo_tiles ADD CONSTRAINT promo_tiles_slot_check CHECK (slot BETWEEN 1 AND 3);
     CREATE TABLE IF NOT EXISTS pc_sets (
       id      SERIAL PRIMARY KEY,
       name    TEXT NOT NULL,

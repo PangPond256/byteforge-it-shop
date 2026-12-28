@@ -12,7 +12,7 @@ export function contentRouter(db) {
   router.get('/sets', async (req, res) => res.json(await db.all(`SELECT ${SET_SQL} FROM pc_sets WHERE active ORDER BY id DESC`)));
 
   router.get('/articles', async (req, res) => {
-    res.json(await db.all(`SELECT ${ARTICLE_SQL}, left(body, 160) AS excerpt, left(body_en, 160) AS excerpt_en
+    res.json(await db.all(`SELECT ${ARTICLE_SQL}, left(replace(body, '## ', ''), 160) AS excerpt, left(replace(body_en, '## ', ''), 160) AS excerpt_en
       FROM articles WHERE active ORDER BY id DESC LIMIT 60`));
   });
 
@@ -27,7 +27,7 @@ export function contentRouter(db) {
   });
 
   router.get('/tile-images/:slot', async (req, res) => {
-    await sendImage(db, res, 'promo_tiles', 'slot', integer(req.params.slot, ['ช่องป้าย', 'tile slot'], 1, 2));
+    await sendImage(db, res, 'promo_tiles', 'slot', integer(req.params.slot, ['ช่องป้าย', 'tile slot'], 1, 3));
   });
 
   // ไม่ส่งเลขผู้เสียภาษีออกหน้าร้าน (มีบนใบเสร็จเท่านั้น)
