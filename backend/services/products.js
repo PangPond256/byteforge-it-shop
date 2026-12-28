@@ -110,6 +110,16 @@ export async function removeImage(db, id) {
   });
 }
 
+export async function setProductActive(db, id, active) {
+  await db.transaction(async (client) => {
+    const p = await db.get('SELECT sku, name, active FROM products WHERE id = $1 FOR UPDATE', [id], client);
+    if (!p) fail(404, 'ไม่พบสินค้า', 'Product not found');
+    if (p.active === active) return;
+    await client.query('UPDATE products SET active = $2 WHERE id = $1', [id, active]);
+    await logEvent(client, { kind: 'product_updated', actor: 'admin', ref: p.sku, detail: `${p.name} · ${active ? 'เปิดขาย' : 'ปิดการขาย'}` });
+  });
+}
+
 // ลบได้เฉพาะสินค้าที่ไม่เคยถูกสั่ง ไม่อย่างนั้นคำสั่งซื้อ ประกัน และยอดขายเก่าจะเสีย
 export async function deleteProduct(db, id) {
   await db.transaction(async (client) => {

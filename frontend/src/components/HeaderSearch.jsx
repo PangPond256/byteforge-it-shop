@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLang } from '../i18n.jsx';
 import { matchesQuery } from '../lib/search.js';
-import { CATEGORIES } from '../../../shared/catalog.js';
+import { openCategories } from '../../../shared/catalog.js';
 import CategoryIcon from './CategoryIcon.jsx';
 import { SearchIcon } from './icons.jsx';
 import { Price, Stock, Thumb } from './product.jsx';
@@ -48,7 +48,7 @@ export default function HeaderSearch({ products }) {
             <>
               <small>{t('เลือกดูตามหมวด', 'Browse by category')}</small>
               <div className="suggest-cats">
-                {Object.entries(CATEGORIES).map(([key, name]) => (
+                {openCategories().map(([key, name]) => (
                   <Link key={key} to={`/products?category=${key}`} onClick={close}><CategoryIcon category={key} size={18} />{t(name)}</Link>
                 ))}
               </div>

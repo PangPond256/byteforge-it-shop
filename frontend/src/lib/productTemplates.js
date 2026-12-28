@@ -34,7 +34,7 @@ const PREFIX = { notebook: 'NB', cpu: 'CPU', mainboard: 'MB', ram: 'RAM', gpu: '
 
 // เลขถัดจากเลขสูงสุดของหมวด เช่น CPU-004
 export function nextSku(category, products = []) {
-  const prefix = PREFIX[category];
+  const prefix = PREFIX[category] ?? 'ITEM';
   const used = products.map((p) => Number(p.sku.match(new RegExp(`^${prefix}-(\\d+)$`, 'i'))?.[1] ?? 0));
   return `${prefix}-${String(Math.max(0, ...used) + 1).padStart(3, '0')}`;
 }

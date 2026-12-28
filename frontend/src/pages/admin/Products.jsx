@@ -23,8 +23,8 @@ export default function Products({ handle, toast }) {
 
   const FILTERS = [
     ['all', t('ทั้งหมด', 'All'), () => true],
-    ['out', t('สินค้าหมด', 'Sold out'), (p) => p.active && !p.stock],
-    ['low', t('ใกล้หมด', 'Low stock'), (p) => p.active && p.stock > 0 && p.stock <= level],
+    ['out', t('สินค้าหมด', 'Sold out'), (p) => p.active && CATEGORIES[p.category]?.active !== false && !p.stock],
+    ['low', t('ใกล้หมด', 'Low stock'), (p) => p.active && CATEGORIES[p.category]?.active !== false && p.stock > 0 && p.stock <= level],
     ['sale', t('ลดราคา', 'On sale'), (p) => p.sale_price != null],
     ['noimage', t('ไม่มีรูป', 'No photo'), (p) => !p.images.length],
     ['hidden', t('ปิดการขาย', 'Hidden'), (p) => !p.active],

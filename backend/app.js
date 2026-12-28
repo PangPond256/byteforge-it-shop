@@ -10,12 +10,14 @@ import { accountRouter } from './routes/account.js';
 import { adminRouter } from './routes/admin/index.js';
 import { authRouter } from './routes/auth.js';
 import { createChatRouter, shopCart, shopContext } from './routes/chat.js';
+import { loadCategories } from './services/categories.js';
 import { shopRouter } from './routes/shop.js';
 
 const DIST = fileURLToPath(new URL('../dist', import.meta.url));
 
 export async function createApp({ connectionString, schema, adminPassword, seed, ai = ollama } = {}) {
   const db = await openDb({ connectionString, schema, adminPassword, seed });
+  await loadCategories(db);
   const sessions = createSessions();
   const members = createCustomerSessions(db);
   const chatRouter = createChatRouter(db, ai);

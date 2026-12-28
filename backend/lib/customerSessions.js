@@ -13,8 +13,14 @@ export function createCustomerSessions(db) {
     return db.get(`SELECT c.* FROM customer_sessions s JOIN customers c ON c.id = s.customer_id
       WHERE s.token_hash = $1 AND s.expires_at > now()`, [hash(token)]);
   };
+  const signedIn = async (req, res, next) => {
+    req.customer = await current(req);
+    if (!req.customer) fail(401, 'กรุณาเข้าสู่ระบบ', 'Please sign in');
+    next();
+  };
   return {
     current,
+    signedIn,
     async start(res, customerId) {
       const token = crypto.randomBytes(32).toString('hex');
       await db.pool.query('INSERT INTO customer_sessions VALUES ($1,$2,$3)',
@@ -30,6 +36,7 @@ export function createCustomerSessions(db) {
     async require(req, res, next) {
       req.customer = await current(req);
       if (!req.customer) fail(401, 'กรุณาเข้าสู่ระบบ', 'Please sign in');
+      if (req.customer.must_change_password) fail(403, 'กรุณาตั้งรหัสผ่านใหม่ก่อน', 'Please set a new password first');
       next();
     },
   };

@@ -65,7 +65,6 @@ export default function Builder({ products, build, setBuild, add, games, setGame
           <input type="number" min="1000" step="500" required value={budget}
             onChange={(e) => setBudget(e.target.value)} />
           <span>{t('บาท', 'baht')}</span>
-          <button>{t('จัดสเปคให้ฉัน', 'Build it for me')}</button>
         </div>
         <p><b>3.</b> {t('เกมที่อยากเล่น (ไม่เลือกก็ได้)', 'Games you want to play (optional)')}</p>
         <div className="game-picks">
@@ -75,6 +74,7 @@ export default function Builder({ products, build, setBuild, add, games, setGame
             </label>
           ))}
         </div>
+        <button className="wizard-go">{t('จัดสเปคให้ฉัน', 'Build it for me')}</button>
         {result?.error && <p className="error">{result.error}{games.length > 0 && t(' (ลองเพิ่มงบหรือเอาเกมบางเกมออก)', ' (try a higher budget or fewer games)')}</p>}
         {result?.level === 'min' && <p className="stock low">{t('งบนี้จัดได้แค่ระดับผ่านขั้นต่ำของบางเกม ดูผลด้านล่าง', 'This budget only meets the minimum for some games; see below')}</p>}
         {result?.parts && <p className="success">{t(`จัดให้แล้ว รวม ${baht(result.total)} ดูและปรับได้ด้านล่าง`, `Done: ${baht(result.total)} in total. Review or change the parts below.`)}</p>}

@@ -3,6 +3,7 @@ import { PAYMENTS, nextStatuses } from '../../shared/catalog.js';
 import { shippingFee } from '../../shared/shipping.js';
 import { fail } from '../lib/errors.js';
 import { integer, phoneNumber, productId, text } from '../lib/validate.js';
+import { SELLABLE } from './categories.js';
 import { itemsWithWarranty } from './claims.js';
 import { applyCoupon } from './coupons.js';
 import { logEvent } from './events.js';
@@ -52,7 +53,7 @@ export async function createOrder(db, body, customerId = null) {
     const lines = [];
     // ล็อกแถวตามลำดับ id กันขายเกินสต็อกและกัน deadlock
     for (const [id, qty] of [...wanted].sort((a, b) => a[0] - b[0])) {
-      const p = await db.get('SELECT * FROM products WHERE id = $1 AND active FOR UPDATE', [id], client);
+      const p = await db.get(`SELECT * FROM products p WHERE id = $1 AND ${SELLABLE} FOR UPDATE`, [id], client);
       if (!p) fail(404, 'ไม่พบสินค้า', 'Product not found');
       if (p.stock < qty) fail(409, `"${p.name}" เหลือ ${p.stock} ชิ้น`, `Only ${p.stock} left of "${p.name}"`);
       lines.push({ ...p, qty, price: unitPrice(p) });
@@ -76,9 +77,12 @@ export async function createOrder(db, body, customerId = null) {
         'INSERT INTO order_items (order_id,product_id,name,price,qty,warranty_months) VALUES ($1,$2,$3,$4,$5,$6)',
         [order.id, l.id, l.name, l.price, l.qty, l.warranty_months || null]);
       await moveStock(client, l.id, -l.qty, `ขาย ${code}`);
-      // เตือนครั้งเดียวตอนสต็อกลงมาถึงเกณฑ์ใกล้หมด
-      if (l.stock > alertAt && l.stock - l.qty <= alertAt) {
-        await logEvent(client, { kind: 'low_stock', actor: 'system', ref: l.sku, detail: `${l.name} · ${l.stock - l.qty}`, to: 'admin' });
+      // เตือนตอนสต็อกลงมาถึงเกณฑ์ใกล้หมด และอีกครั้งตอนหมด
+      const left = l.stock - l.qty;
+      if (left === 0) {
+        await logEvent(client, { kind: 'sold_out', actor: 'system', ref: l.sku, detail: l.name, to: 'admin' });
+      } else if (l.stock > alertAt && left <= alertAt) {
+        await logEvent(client, { kind: 'low_stock', actor: 'system', ref: l.sku, detail: `${l.name} · ${left}`, to: 'admin' });
       }
     }
     await logEvent(client, { kind: 'order_new', actor: 'customer', ref: code, detail: `${customer} · ฿${total.toLocaleString('en-US')}`, customerId, to: 'admin' });

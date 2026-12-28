@@ -1,6 +1,6 @@
 import { DEFAULT_SHIPPING } from '../../shared/shipping.js';
 import { fail } from '../lib/errors.js';
-import { integer } from '../lib/validate.js';
+import { integer, text } from '../lib/validate.js';
 
 export async function shippingSettings(db, client) {
   const row = await db.get("SELECT value FROM settings WHERE key = 'shipping'", [], client);
@@ -16,6 +16,25 @@ export async function saveShipping(db, body) {
   };
   if (value.pickup && !value.pickupAddress) fail(400, 'กรุณากรอกที่อยู่จุดรับสินค้า', 'Enter the pickup address');
   await db.pool.query(`INSERT INTO settings VALUES ('shipping', $1)
+    ON CONFLICT (key) DO UPDATE SET value = $1`, [value]);
+  return value;
+}
+
+// ข้อมูลร้านที่พิมพ์บนใบเสร็จ
+export async function shopInfo(db) {
+  const row = await db.get("SELECT value FROM settings WHERE key = 'shop'");
+  return { name: 'ByteForge', address: '', phone: '', taxId: '', ...row?.value };
+}
+
+export async function saveShopInfo(db, body) {
+  const value = {
+    name: text(body.name, ['ชื่อร้าน', 'shop name'], 100),
+    address: String(body.address ?? '').trim().slice(0, 500),
+    phone: String(body.phone ?? '').trim().slice(0, 30),
+    taxId: String(body.taxId ?? '').trim(),
+  };
+  if (value.taxId && !/^\d{13}$/.test(value.taxId)) fail(400, 'เลขประจำตัวผู้เสียภาษีต้องมี 13 หลัก', 'The tax ID has 13 digits');
+  await db.pool.query(`INSERT INTO settings VALUES ('shop', $1)
     ON CONFLICT (key) DO UPDATE SET value = $1`, [value]);
   return value;
 }

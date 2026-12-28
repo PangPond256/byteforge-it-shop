@@ -16,6 +16,9 @@ export async function migrateExtras(client) {
     ALTER TABLE orders
       ADD COLUMN IF NOT EXISTS coupon TEXT NOT NULL DEFAULT '',
       ADD COLUMN IF NOT EXISTS discount INTEGER NOT NULL DEFAULT 0;
+    -- เลขที่ใบเสร็จ ออกครั้งแรกที่มีคนเปิดใบเสร็จ แล้วใช้เลขเดิมตลอด
+    CREATE SEQUENCE IF NOT EXISTS receipt_seq;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS receipt_no INTEGER;
     CREATE TABLE IF NOT EXISTS reviews (
       id         SERIAL PRIMARY KEY,
       product_id INTEGER NOT NULL REFERENCES products(id),

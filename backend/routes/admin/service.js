@@ -3,11 +3,14 @@ import { CATEGORIES } from '../../../shared/catalog.js';
 import { fail } from '../../lib/errors.js';
 import { integer } from '../../lib/validate.js';
 import { listClaims, updateClaim } from '../../services/claims.js';
-import { saveShipping, saveStockAlert, shippingSettings, stockAlertLevel } from '../../services/settings.js';
+import { saveShipping, saveShopInfo, saveStockAlert, shippingSettings, shopInfo, stockAlertLevel } from '../../services/settings.js';
 
 export function serviceRoutes(router, db) {
   router.get('/shipping', async (req, res) => res.json(await shippingSettings(db)));
   router.put('/shipping', async (req, res) => res.json(await saveShipping(db, req.body)));
+
+  router.get('/shop-info', async (req, res) => res.json(await shopInfo(db)));
+  router.put('/shop-info', async (req, res) => res.json(await saveShopInfo(db, req.body)));
 
   router.get('/stock-alert', async (req, res) => res.json({ level: await stockAlertLevel(db) }));
   router.put('/stock-alert', async (req, res) => res.json(await saveStockAlert(db, req.body)));

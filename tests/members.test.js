@@ -4,6 +4,7 @@ import pg from 'pg';
 import { cartWarning, referred, resolveCart } from '../backend/ai/cart.js';
 import { createApp } from '../backend/app.js';
 import { config } from '../backend/config.js';
+import { bahtText } from '../shared/bahtText.js';
 
 test('สมาชิก พักเงิน โปรโมชัน และ AI ใส่ตะกร้า', async (t) => {
   const schema = `test_members_${Date.now()}`;
@@ -49,10 +50,22 @@ test('สมาชิก พักเงิน โปรโมชัน แล�
   const admin = browser();
 
   // สมาชิก
-  const account = { phone: '0890000001', name: 'สมาชิก ทดสอบ', address: 'ที่อยู่ทดสอบ', password: 'long-password' };
+  const account = { username: 'somchai01', phone: '0890000001', name: 'สมาชิก ทดสอบ', address: 'ที่อยู่ทดสอบ', password: 'long-password' };
   assert.equal((await member('/api/account/register', { ...account, password: 'short' })).status, 400);
   assert.equal((await member('/api/account/register', account)).status, 200);
   assert.equal((await other('/api/account/register', account)).status, 409);
+  // ชื่อผู้ใช้ซ้ำไม่สนตัวพิมพ์ เบอร์ซ้ำก็ไม่ได้ และชื่อผู้ใช้ห้ามเป็นตัวเลขล้วน
+  assert.equal((await other('/api/account/register', { username: 'SomChai01', password: 'long-password' })).status, 409);
+  assert.equal((await other('/api/account/register', { ...account, username: 'another1' })).status, 409);
+  assert.equal((await other('/api/account/register', { username: '0890000009', password: 'long-password' })).status, 400);
+  // สมัครด้วยชื่อผู้ใช้กับรหัสผ่านอย่างเดียวได้ แล้วเข้าสู่ระบบด้วยชื่อผู้ใช้
+  const plain = browser();
+  assert.equal((await plain('/api/account/register', { username: 'plainuser', password: 'long-password' })).status, 200);
+  await plain('/api/account/logout', {});
+  const back = await plain('/api/account/login', { username: 'PlainUser', password: 'long-password' });
+  assert.equal(back.status, 200);
+  assert.deepEqual([back.data.customer.username, back.data.customer.phone], ['plainuser', '']);
+  await plain('/api/account/logout', {});
   assert.equal((await member('/api/account/me')).data.customer.name, account.name);
   assert.equal((await other('/api/account/me')).data.customer, null);
   assert.equal((await other('/api/account/orders')).status, 401);
@@ -87,6 +100,16 @@ test('สมาชิก พักเงิน โปรโมชัน แล�
   const summary = async () => (await admin('/api/admin/summary')).data;
   assert.equal((await setStatus('paid')).status, 200);
   assert.deepEqual([(await summary()).held, (await summary()).sales], [9900, 0]);
+
+  // ใบเสร็จ: ต้องรู้เลขกับเบอร์ ที่อยู่เห็นเฉพาะเจ้าของบัญชี และเลขที่ไม่เปลี่ยน
+  const receipt = (await member('/api/track/receipt', key)).data;
+  assert.match(receipt.number, /^RC\d{4}-\d{6}$/);
+  assert.deepEqual([receipt.total, receipt.buyer.address, receipt.items.length], [9900, account.address, 1]);
+  const guest = (await other('/api/track/receipt', key)).data;
+  assert.deepEqual([guest.number, guest.buyer.address], [receipt.number, '']);
+  assert.equal((await other('/api/track/receipt', { ...key, phone: '0811111111' })).status, 404);
+  assert.equal((await member(`/api/admin/orders/${saved.id}/receipt`)).status, 401);
+  assert.equal((await admin(`/api/admin/orders/${saved.id}/receipt`)).data.number, receipt.number);
   assert.equal((await setStatus('shipped')).status, 200);
   assert.equal((await setStatus('completed')).status, 409, 'ร้านปล่อยเงินเองก่อน 7 วันไม่ได้');
   assert.equal((await member('/api/track/problem', { ...key, problem: 'กล่องบุบ' })).data.status, 'disputed');
@@ -105,6 +128,36 @@ test('สมาชิก พักเงิน โปรโมชัน แล�
   const before = await stock();
   assert.equal((await move('cancelled')).status, 200);
   assert.equal(await stock(), before);
+  assert.equal((await member('/api/track/receipt', { code: second.code, phone: account.phone })).status, 409, 'คืนเงินแล้วไม่มีใบเสร็จ');
+
+  // ลืมรหัสผ่าน: คำตอบเหมือนกันไม่ว่ามีบัญชีหรือไม่ และแจ้งเตือนครั้งเดียว
+  const lost = browser();
+  assert.deepEqual((await lost('/api/account/forgot', { username: 'nobody99' })).data, { ok: true });
+  assert.deepEqual((await lost('/api/account/forgot', { username: 'SomChai01' })).data, { ok: true });
+  await lost('/api/account/forgot', { username: account.phone });
+  assert.equal((await summary()).resets, 1);
+  assert.equal((await admin('/api/admin/notifications')).data.items.filter((e) => e.kind === 'reset_request').length, 1);
+  const row1 = (await admin('/api/admin/members')).data.find((m) => m.username === account.username);
+  assert.equal((await member(`/api/admin/members/${row1.id}/temp-password`, {})).status, 401);
+  const temp = (await admin(`/api/admin/members/${row1.id}/temp-password`, {})).data.password;
+  assert.equal((await summary()).resets, 0);
+  assert.equal((await member('/api/account/orders')).status, 401, 'เซสชันเดิมถูกยกเลิก');
+  assert.equal((await lost('/api/account/login', { username: account.username, password: account.password })).status, 401);
+  assert.equal((await lost('/api/account/login', { username: account.username, password: temp })).data.customer.mustChange, true);
+  assert.equal((await lost('/api/account/orders')).status, 403);
+  assert.equal((await lost('/api/account/password', { password: temp })).status, 400);
+  assert.equal((await lost('/api/account/password', { password: 'brand-new-password' })).status, 200);
+  assert.equal((await lost('/api/account/orders')).status, 200);
+  assert.equal((await member('/api/account/login', { username: account.username, password: temp })).status, 401);
+
+  // รหัสชั่วคราวหมดอายุ
+  const expired = (await admin(`/api/admin/members/${row1.id}/temp-password`, {})).data.password;
+  await setup.query(`UPDATE ${schema}.customers SET temp_password_expires = now() - interval '1 minute' WHERE id = $1`, [row1.id]);
+  assert.equal((await lost('/api/account/login', { username: account.username, password: expired })).status, 401);
+  assert.equal((await member('/api/account/login', { username: account.username, password: expired })).status, 401);
+  const again1 = (await admin(`/api/admin/members/${row1.id}/temp-password`, {})).data.password;
+  assert.equal((await member('/api/account/login', { username: account.username, password: again1 })).status, 200);
+  assert.equal((await member('/api/account/password', { password: account.password })).status, 200);
   assert.equal((await summary()).held, 0);
   assert.deepEqual((await summary()).mismatches, []);
 
@@ -142,6 +195,12 @@ test('สมาชิก พักเงิน โปรโมชัน แล�
   // ออกจากระบบแล้วเซสชันใช้ไม่ได้
   await member('/api/account/logout', {});
   assert.equal((await member('/api/account/orders')).status, 401);
+});
+
+test('ตัวเลขเป็นตัวหนังสือบนใบเสร็จ', () => {
+  const cases = { 0: 'ศูนย์', 1: 'หนึ่ง', 11: 'สิบเอ็ด', 21: 'ยี่สิบเอ็ด', 101: 'หนึ่งร้อยเอ็ด', 9900: 'เก้าพันเก้าร้อย',
+    1000001: 'หนึ่งล้านเอ็ด', 2500000: 'สองล้านห้าแสน' };
+  for (const [n, words] of Object.entries(cases)) assert.equal(bahtText(Number(n)), `${words}บาทถ้วน`);
 });
 
 test('ตีความคำสั่งใส่ตะกร้า', () => {

@@ -111,6 +111,14 @@ function Detail({ id, products, add, compare, askAI }) {
         </div>
       </div>
 
+      {p.stock > 0 && (
+        <div className="buy-bar">
+          <Price product={p} />
+          <button onClick={() => add([p.id], qty)}>{t('หยิบใส่ตะกร้า', 'Add to cart')}</button>
+          <button className="dark" onClick={buyNow}>{t('ซื้อเลย', 'Buy now')}</button>
+        </div>
+      )}
+
       {(description || specs.length > 0) && (
         <section className="panel details">
           {description && <><h3>{t('รายละเอียดสินค้า', 'Description')}</h3><p className="description">{description}</p></>}

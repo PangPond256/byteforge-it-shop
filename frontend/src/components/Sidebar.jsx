@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useFilters } from '../hooks/useFilters.js';
 import { useLang } from '../i18n.jsx';
-import { CATEGORIES } from '../../../shared/catalog.js';
+import { openCategories } from '../../../shared/catalog.js';
 import CategoryIcon from './CategoryIcon.jsx';
 
 function Filters({ products }) {
@@ -45,7 +45,7 @@ export default function Sidebar({ products }) {
   const { pathname, search } = useLocation();
   const listing = pathname === '/products';
   const current = listing ? new URLSearchParams(search).get('category') ?? '' : null;
-  const entries = [['', { th: 'สินค้าทั้งหมด', en: 'All products' }], ...Object.entries(CATEGORIES)];
+  const entries = [['', { th: 'สินค้าทั้งหมด', en: 'All products' }], ...openCategories()];
 
   return (
     <aside className="sidebar">

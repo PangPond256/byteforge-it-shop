@@ -43,17 +43,21 @@ export default function Cart({ rows, setQty, toast, reload, done, me }) {
   return (
     <>
       <h2>{t('ตะกร้าสินค้า', 'Your cart')}</h2>
+      <div className="checkout">
+      <div className="checkout-items">
       {rows.map((r) => (
         <div className="line" key={r.id}>
           <Link to={`/product/${r.id}`} className="line-item"><Thumb product={r} /><span>{r.name}<small className="muted">{baht(r.price)}</small></span></Link>
           <span className="qty">
-            <button onClick={() => setQty(r.id, r.qty - 1)}>−</button> {r.qty}{' '}
-            <button onClick={() => setQty(r.id, r.qty + 1)}>+</button>
+            <button aria-label={t('ลดจำนวน', 'Decrease')} onClick={() => setQty(r.id, r.qty - 1)}>−</button> {r.qty}{' '}
+            <button aria-label={t('เพิ่มจำนวน', 'Increase')} onClick={() => setQty(r.id, r.qty + 1)}>+</button>
           </span>
           <b>{baht(r.price * r.qty)}</b>
           <button className="secondary" onClick={() => setQty(r.id, 0)}>{t('ลบ', 'Remove')}</button>
         </div>
       ))}
+      </div>
+      <aside className="checkout-side">
       <CouponBox rows={rows} subtotal={subtotal} applied={coupon} setApplied={setCoupon} />
       <div className="summary">
         <div><span>{t('ค่าสินค้า', 'Subtotal')}</span><span>{baht(subtotal)}</span></div>
@@ -62,11 +66,13 @@ export default function Cart({ rows, setQty, toast, reload, done, me }) {
         <div className="total"><span>{t('รวมทั้งหมด', 'Grand total')}</span><b>{baht(subtotal - discount + fee)}</b></div>
         {fee > 0 && shipping.freeOver > 0 && <small className="muted">{t(`ซื้อเพิ่มอีก ${baht(shipping.freeOver - subtotal)} ส่งฟรี`, `Add ${baht(shipping.freeOver - subtotal)} more for free delivery`)}</small>}
       </div>
-      <form className="form" onSubmit={submit} key={me?.phone ?? 'guest'}>
+      </aside>
+      <form className="form" onSubmit={submit} key={me?.username || me?.phone || 'guest'}>
         <h3>{t('ข้อมูลจัดส่ง', 'Delivery details')}</h3>
         {me === null && <small><Link to="/account">{t('เข้าสู่ระบบหรือสมัครสมาชิก', 'Sign in or sign up')}</Link> {t('เพื่อเก็บประวัติคำสั่งซื้อ (ไม่สมัครก็สั่งได้)', 'to keep your order history (optional)')}</small>}
-        <input name="customer" defaultValue={me?.name} placeholder={t('ชื่อ-นามสกุล', 'Full name')} required maxLength="100" />
-        <input name="phone" defaultValue={me?.phone} placeholder={t('เบอร์โทร', 'Phone number')} required pattern="0\d{8,9}" />
+        <label>{t('ชื่อ-นามสกุล', 'Full name')}<input name="customer" autoComplete="name" defaultValue={me?.name} required maxLength="100" /></label>
+        <label>{t('เบอร์โทร', 'Phone number')}<input name="phone" type="tel" inputMode="numeric" autoComplete="tel" defaultValue={me?.phone} required pattern="0\d{8,9}"
+          placeholder="0812345678" title={t('ตัวเลข 9-10 หลัก ขึ้นต้นด้วย 0 ไม่ต้องใส่ขีด', '9-10 digits starting with 0, no dashes')} /></label>
         {shipping?.pickup && (
           <select aria-label={t('วิธีรับสินค้า', 'Delivery method')} value={method} onChange={(e) => setMethod(e.target.value)}>
             <option value="delivery">{t('จัดส่งถึงที่อยู่', 'Deliver to my address')}</option>
@@ -75,13 +81,15 @@ export default function Cart({ rows, setQty, toast, reload, done, me }) {
         )}
         {method === 'pickup'
           ? <p className="hint">📍 {shipping.pickupAddress}</p>
-          : <textarea name="address" defaultValue={me?.address} placeholder={t('ที่อยู่จัดส่ง', 'Delivery address')} required maxLength="500" />}
-        <select name="payment" value={payment} onChange={(e) => setPayment(e.target.value)}>
+          : <label>{t('ที่อยู่จัดส่ง', 'Delivery address')}<textarea name="address" autoComplete="street-address" rows="3" defaultValue={me?.address} required maxLength="500"
+            placeholder={t('บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์', 'Street, district, province, postcode')} /></label>}
+        <select aria-label={t('วิธีชำระเงิน', 'Payment method')} name="payment" value={payment} onChange={(e) => setPayment(e.target.value)}>
           {Object.entries(PAYMENTS).map(([key, name]) => <option key={key} value={key}>{t(name)}</option>)}
         </select>
         {payment === 'transfer' && <p className="hint">🔒 {t('หลังสั่งซื้อจะเห็นเลขบัญชีและช่องแนบสลิป ร้านพักเงินไว้จนกว่าคุณกดยืนยันรับของ', 'Next you will see the account and slip upload. The shop holds the money until you confirm receipt.')}</p>}
         <button disabled={busy}>{t('ยืนยันสั่งซื้อ', 'Place order')}</button>
       </form>
+      </div>
     </>
   );
 }

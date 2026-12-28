@@ -7,10 +7,12 @@ import { LangSwitch, useLang } from '../../i18n.jsx';
 import { api } from '../../lib/api.js';
 import Activity from './Activity.jsx';
 import Banners from './Banners.jsx';
+import Categories from './Categories.jsx';
 import Claims from './Claims.jsx';
 import Coupons from './Coupons.jsx';
 import Reviews from './Reviews.jsx';
 import Dashboard from './Dashboard.jsx';
+import Members from './Members.jsx';
 import Moves from './Moves.jsx';
 import Orders from './Orders.jsx';
 import Products from './Products.jsx';
@@ -21,8 +23,8 @@ import { MENU } from './menu.js';
 
 // กดการแจ้งเตือนแล้วไปหน้าที่ต้องจัดการ
 const eventPage = ({ kind }) => ({
-  claim_new: '/admin/claims', low_stock: '/admin/products?filter=low', slip: '/admin/orders?status=slips',
-  problem: '/admin/orders?status=disputed', order_new: '/admin/orders', review_new: '/admin/reviews',
+  claim_new: '/admin/claims', low_stock: '/admin/products?filter=low', sold_out: '/admin/products?filter=out', slip: '/admin/orders?status=slips',
+  problem: '/admin/orders?status=disputed', reset_request: '/admin/members', order_new: '/admin/orders', review_new: '/admin/reviews',
 }[kind] ?? '/admin/orders');
 
 const pageAt = (path) => MENU.flatMap((g) => g.pages).find((p) => p.path === path.replace(/\/$/, '')) ?? MENU[0].pages[0];
@@ -36,6 +38,8 @@ export default function Admin() {
   const [toastView, toast] = useToast();
   const [chatOpen, setChatOpen] = useState(false);
   const [draft, setDraft] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false); // ใช้เฉพาะจอมือถือ
+  useEffect(() => setMenuOpen(false), [pathname]);
 
   const handle = useCallback((err) => {
     if (err.status === 401) setLoggedIn(false);
@@ -76,6 +80,7 @@ export default function Admin() {
   }
 
   const page = pageAt(pathname);
+  const pending = MENU.flatMap((g) => g.pages).reduce((sum, p) => sum + (p.count?.(summary) || 0), 0);
 
   return (
     <>
@@ -102,14 +107,18 @@ export default function Admin() {
       )}
       {loggedIn && (
         <div className="admin-shell">
-          <aside className="admin-menu" aria-label={t('เมนูหลังบ้าน', 'Admin menu')}>
+          <button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-controls="admin-menu" onClick={() => setMenuOpen(!menuOpen)}>
+            <span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span> {t('เมนู', 'Menu')} · {t(...page.name)}
+            {pending > 0 && <b className="count">{pending}</b>}
+          </button>
+          <aside id="admin-menu" className={menuOpen ? 'admin-menu open' : 'admin-menu'} aria-label={t('เมนูหลังบ้าน', 'Admin menu')}>
             {MENU.map((group) => (
               <div key={group.title[0]}>
                 <small>{t(...group.title)}</small>
                 {group.pages.map((p) => {
                   const n = p.count?.(summary);
                   return (
-                    <NavLink key={p.path} to={p.path} end>
+                    <NavLink key={p.path} to={p.path} end onClick={() => setMenuOpen(false)}>
                       <span aria-hidden="true">{p.icon}</span>{t(...p.name)}
                       {n > 0 && <b className="count">{n}</b>}
                     </NavLink>
@@ -126,9 +135,11 @@ export default function Admin() {
             <Routes>
               <Route index element={<Dashboard summary={summary} />} />
               <Route path="products" element={<Products handle={handle} toast={toast} />} />
+              <Route path="categories" element={<Categories handle={handle} toast={toast} />} />
               <Route path="promotions" element={<Banners handle={handle} toast={toast} />} />
               <Route path="orders" element={<Orders handle={handle} onChange={refresh} />} />
               <Route path="claims" element={<Claims handle={handle} />} />
+              <Route path="members" element={<Members handle={handle} onChange={refresh} />} />
               <Route path="coupons" element={<Coupons handle={handle} toast={toast} />} />
               <Route path="reviews" element={<Reviews handle={handle} />} />
               <Route path="service" element={<Service handle={handle} toast={toast} />} />

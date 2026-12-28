@@ -1,4 +1,6 @@
 // ไอคอนประจำหมวดสินค้า (วาดเอง ใช้ในแถบซ้าย การ์ดที่ยังไม่มีรูป และสไลด์)
+import { CATEGORIES } from '../../../shared/catalog.js';
+
 const PATHS = {
   notebook: <><rect x="4" y="4" width="16" height="11" rx="2" /><path d="M2 19h20l-2-4H4z" /></>,
   cpu: <><rect x="6" y="6" width="12" height="12" rx="2" /><rect x="10" y="10" width="4" height="4" /><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" /></>,
@@ -15,9 +17,10 @@ const PATHS = {
   build: <path d="M14.5 5.5a4 4 0 0 0 5 5L21 9a6 6 0 0 1-8 7l-6 5-3-3 5-6a6 6 0 0 1 7-8z" />,
 };
 
+// หมวดที่เพิ่มเองใช้ไอคอนที่ผู้ดูแลเลือกไว้
 export default function CategoryIcon({ category, size = 22 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{PATHS[category] ?? PATHS.build}</svg>
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{PATHS[CATEGORIES[category]?.icon ?? category] ?? PATHS.build}</svg>
   );
 }

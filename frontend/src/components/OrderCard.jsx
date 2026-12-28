@@ -3,11 +3,12 @@ import { useEffect, useState } from 'react';
 import { useLang } from '../i18n.jsx';
 import ClaimForm from './ClaimForm.jsx';
 import MockQr from './MockQr.jsx';
+import ReceiptButton from './ReceiptButton.jsx';
 import ReviewForm from './ReviewForm.jsx';
 import { api } from '../lib/api.js';
 import { baht, time } from '../lib/format.js';
 import { readBase64 } from '../lib/productForm.js';
-import { CLAIM_DONE, CLAIM_STATUS, statusName } from '../../../shared/catalog.js';
+import { CLAIM_DONE, CLAIM_STATUS, receiptReady, statusName } from '../../../shared/catalog.js';
 
 function PaymentBox({ order, send }) {
   const { t } = useLang();
@@ -108,6 +109,7 @@ export default function OrderCard({ order: initial, phone }) {
         {order.tracking && <><br />{t('เลขพัสดุ', 'Tracking number')}: <b>{order.tracking}</b></>}
       </p>
       <div className="total">{t('รวม', 'Total')} <b>{baht(order.total)}</b></div>
+      {receiptReady(order) && <p><ReceiptButton load={() => api('/api/track/receipt', { code: order.code, phone })} /></p>}
       {held && order.status === 'pending' && <PaymentBox order={order} send={send} />}
       {held && ['paid', 'shipped', 'disputed'].includes(order.status) && (
         <p className="success">🔒 {t('ร้านพักเงินของคุณไว้ จนกว่าคุณจะยืนยันรับของ (หากไม่แจ้งปัญหา ร้านปล่อยเงินได้หลังจัดส่ง 7 วัน)',

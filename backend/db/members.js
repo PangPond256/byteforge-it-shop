@@ -14,6 +14,15 @@ export async function migrateMembers(client) {
       customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
       expires_at  TIMESTAMPTZ NOT NULL
     );
+    -- เข้าสู่ระบบด้วยชื่อผู้ใช้ เบอร์โทรจึงไม่บังคับ บัญชีเดิมยังใช้เบอร์โทรเข้าได้
+    ALTER TABLE customers ADD COLUMN IF NOT EXISTS username TEXT;
+    ALTER TABLE customers ALTER COLUMN phone DROP NOT NULL;
+    CREATE UNIQUE INDEX IF NOT EXISTS customers_username ON customers (lower(username));
+    -- ลืมรหัสผ่าน: ลูกค้าส่งคำขอ ผู้ดูแลออกรหัสชั่วคราว แล้วต้องตั้งรหัสใหม่ตอนเข้าสู่ระบบ
+    ALTER TABLE customers
+      ADD COLUMN IF NOT EXISTS reset_requested_at TIMESTAMPTZ,
+      ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN NOT NULL DEFAULT FALSE,
+      ADD COLUMN IF NOT EXISTS temp_password_expires TIMESTAMPTZ;
     ALTER TABLE products ADD COLUMN IF NOT EXISTS sale_price INTEGER CHECK (sale_price >= 0);
     ALTER TABLE orders
       ADD COLUMN IF NOT EXISTS customer_id INTEGER REFERENCES customers(id),

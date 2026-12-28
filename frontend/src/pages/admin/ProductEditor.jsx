@@ -38,7 +38,7 @@ export default function ProductEditor({ product, products, handle, close, saved,
   const bind = (key) => ({ value: form[key], onChange: (e) => set(key, e.target.value) });
   const images = product.images ?? [];
   const room = MAX_IMAGES - images.length - queue.length;
-  const fields = BUILD_FIELDS[form.category];
+  const fields = BUILD_FIELDS[form.category] ?? [];
   const specKey = lang === 'th' ? 'specs' : 'specs_en';
   const rows = form[specKey];
   const setRows = (next) => set(specKey, next);
@@ -156,7 +156,7 @@ export default function ProductEditor({ product, products, handle, close, saved,
 
   function useTemplate() {
     const have = new Set(rows.map(([k]) => k));
-    setRows([...rows, ...SPEC_TEMPLATES[form.category].map(([th, en]) => [lang === 'th' ? th : en, '']).filter(([k]) => !have.has(k))]);
+    setRows([...rows, ...(SPEC_TEMPLATES[form.category] ?? []).map(([th, en]) => [lang === 'th' ? th : en, '']).filter(([k]) => !have.has(k))]);
   }
 
   const jump = (id) => body.current.querySelector(`#${id}`).scrollIntoView({ behavior: 'smooth' });
@@ -253,10 +253,10 @@ export default function ProductEditor({ product, products, handle, close, saved,
               </label>
               <div className="spec-head">
                 <b>{t('สเปค', 'Specs')}</b>
-                <button type="button" className="secondary" onClick={useTemplate}>✨ {t(`เติมหัวข้อแนะนำของ${CATEGORIES[form.category].th}`, `Add suggested ${CATEGORIES[form.category].en} rows`)}</button>
+                {SPEC_TEMPLATES[form.category] && <button type="button" className="secondary" onClick={useTemplate}>✨ {t(`เติมหัวข้อแนะนำของ${CATEGORIES[form.category].th}`, `Add suggested ${CATEGORIES[form.category].en} rows`)}</button>}
               </div>
               {rows.map(([k, v], i) => {
-                const hint = SPEC_TEMPLATES[form.category].find(([th, en]) => k === th || k === en)?.[2];
+                const hint = SPEC_TEMPLATES[form.category]?.find(([th, en]) => k === th || k === en)?.[2];
                 const change = (col, value) => setRows(rows.map((row, n) => (n === i ? (col ? [row[0], value] : [value, row[1]]) : row)));
                 return (
                   <div className="spec-row" key={i}>

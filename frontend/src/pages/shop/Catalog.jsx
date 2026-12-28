@@ -1,4 +1,6 @@
 import { useState } from 'react';
+
+const PAGE = 20; // แสดงทีละเท่านี้ หน้าจะได้ไม่ยาวเกินไป
 import CategoryIcon from '../../components/CategoryIcon.jsx';
 import { ProductCard } from '../../components/product.jsx';
 import ProductRow from '../../components/ProductRow.jsx';
@@ -28,6 +30,10 @@ export default function Catalog({ products, add, compare }) {
     (!max || p.price <= Number(max)) &&
     (!inStock || p.stock > 0) &&
     matchesQuery(p, q));
+  // เปลี่ยนตัวกรองเมื่อไร กลับไปเริ่มที่หน้าแรก
+  const filterKey = [category, q, brands.join(), min, max, sort, inStock].join('|');
+  const [more, setMore] = useState({ key: '', count: PAGE });
+  const shown = more.key === filterKey ? more.count : PAGE;
   if (sort) list.sort((a, b) => (sort === 'asc' ? a.price - b.price : b.price - a.price));
 
   // ป้ายตัวกรองที่เลือกอยู่ กดเพื่อเอาออก
@@ -75,8 +81,16 @@ export default function Catalog({ products, add, compare }) {
         </div>
       )}
       <div className={view === 'grid' ? 'grid' : 'rows'}>
-        {list.map((p) => <Item key={p.id} product={p} add={add} compare={compare} />)}
+        {list.slice(0, shown).map((p) => <Item key={p.id} product={p} add={add} compare={compare} />)}
       </div>
+      {list.length > shown && (
+        <p className="load-more">
+          <small className="muted">{t(`แสดง ${shown} จาก ${list.length} รายการ`, `Showing ${shown} of ${list.length}`)}</small>
+          <button className="secondary" onClick={() => setMore({ key: filterKey, count: shown + PAGE })}>
+            {t('ดูสินค้าเพิ่ม', 'Show more')}
+          </button>
+        </p>
+      )}
       {!products.length && <p className="muted">{t('ร้านยังไม่มีสินค้า กรุณาแวะมาใหม่', 'No products yet, please check back soon')}</p>}
       {!list.length && products.length > 0 && (
         <p>{t('ไม่พบสินค้าที่ตรงกับตัวกรอง', 'No products match these filters')}{' '}

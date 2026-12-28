@@ -11,6 +11,7 @@ import { readCookie, setCookie } from '../lib/cookies.js';
 import { fail, langOf } from '../lib/errors.js';
 import { createRateLimiter } from '../lib/rateLimit.js';
 import { text } from '../lib/validate.js';
+import { SELLABLE } from '../services/categories.js';
 import { publicCoupons } from '../services/coupons.js';
 import { toShopProduct } from '../services/products.js';
 import { shippingSettings } from '../services/settings.js';
@@ -19,7 +20,7 @@ const COOKIES = { shop: 'chat', admin: 'achat' };
 const KEEP_MS = 30 * 86400_000;
 
 const shopProducts = async (db) =>
-  (await db.all('SELECT * FROM products WHERE active ORDER BY category, price, id')).map(toShopProduct);
+  (await db.all(`SELECT * FROM products p WHERE ${SELLABLE} ORDER BY category, price, id`)).map(toShopProduct);
 
 export const shopContext = (db) => async (history, message, lang) => {
   const products = await shopProducts(db);

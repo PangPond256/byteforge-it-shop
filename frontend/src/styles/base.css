@@ -59,3 +59,22 @@ button:focus-visible, a:focus-visible { outline: 3px solid #5b8cff; outline-offs
 .rating { color: #e07b00; }
 .rating small { color: #697289; }
 .discount { color: #15803d; }
+
+/* ใบเสร็จรับเงิน ใช้ทั้งหน้าร้านและหลังบ้าน */
+.receipt-view { position: fixed; inset: 0; z-index: 90; overflow-y: auto; background: #0b1020a6; padding: 16px; }
+.receipt-sheet { max-width: 760px; margin: 0 auto; background: #fff; color: #182033; border-radius: 12px; padding: 24px; text-align: left; }
+.receipt-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.receipt-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; border-bottom: 2px solid #182033; margin: 12px 0; }
+.receipt-head p { margin: 4px 0; white-space: pre-line; }
+.receipt-head h2, .receipt-head h3 { margin: 4px 0; }
+.receipt-sheet table { width: 100%; border-collapse: collapse; }
+.receipt-sheet th, .receipt-sheet td { padding: 6px 4px; border-bottom: 1px solid #e5e9f2; text-align: right; vertical-align: top; }
+.receipt-sheet th:first-child, .receipt-sheet td:first-child { text-align: left; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .receipt-view { padding: 8px; } .receipt-sheet { padding: 14px; font-size: 14px; } }
+@media print {
+  body:has(> .receipt-view) > :not(.receipt-view) { display: none !important; }
+  body:has(> .receipt-view) { background: #fff; }
+  .receipt-view { position: static; overflow: visible; background: none; padding: 0; }
+  .receipt-sheet { max-width: none; border-radius: 0; padding: 0 8mm; }
+  .receipt-tools { display: none; }
+}

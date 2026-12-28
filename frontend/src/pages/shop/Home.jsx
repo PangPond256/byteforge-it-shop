@@ -1,14 +1,14 @@
 // หน้าแรก: สไลด์โปรโมชัน เซตคอมแนะนำ และชั้นสินค้า
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import CategoryIcon from '../../components/CategoryIcon.jsx';
+import CategoryStrip from '../../components/CategoryStrip.jsx';
 import PromoSlider from '../../components/PromoSlider.jsx';
 import { ProductCard } from '../../components/product.jsx';
 import { recentIds } from '../../hooks/useRecent.js';
 import { useLang } from '../../i18n.jsx';
 import { api } from '../../lib/api.js';
 import { baht } from '../../lib/format.js';
-import { CATEGORIES } from '../../../../shared/catalog.js';
+import { CATEGORIES, openCategories } from '../../../../shared/catalog.js';
 import { USES, recommend } from '../../../../shared/pcBuilder.js';
 
 // งบที่ใช้จัดเซตแนะนำ (ชุดสำนักงานเลือกชุดที่คุ้มที่สุดภายในงบ)
@@ -108,18 +108,12 @@ export default function Home({ products, add, compare, openChat, setBuild }) {
   return (
     <>
       <PromoSlider slides={home.banners} products={products} />
-      <nav className="cat-tiles" aria-label={t('หมวดสินค้า', 'Categories')}>
-        {Object.entries(CATEGORIES).map(([key, name]) => (
-          <Link key={key} to={`/products?category=${key}`}>
-            <span><CategoryIcon category={key} size={30} /></span>{t(name)}
-          </Link>
-        ))}
-      </nav>
+      <CategoryStrip />
       <SaleRail products={sale} {...shelf} />
       <ReadySets products={products} add={add} setBuild={setBuild} />
       <Shelf title={t('ขายดีใน 30 วัน', 'Best sellers this month')} products={byIds(home.best)} {...shelf} />
       <Shelf title={t('สินค้ามาใหม่', 'New arrivals')} more="/products" products={newest} {...shelf} />
-      {['notebook', 'gpu', 'cpu', 'monitor', 'gear'].map((cat) => (
+      {['notebook', 'gpu', 'cpu', 'monitor', 'gear', ...openCategories().map(([k]) => k).filter((k) => k.startsWith('cat-'))].map((cat) => (
         <Shelf key={cat} title={t(CATEGORIES[cat])} more={`/products?category=${cat}`} {...shelf}
           products={products.filter((p) => p.category === cat && p.stock > 0).sort((a, b) => a.price - b.price).slice(0, 4)} />
       ))}

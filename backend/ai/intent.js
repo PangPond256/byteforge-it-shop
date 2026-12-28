@@ -1,4 +1,6 @@
 // ตีความข้อความของลูกค้าด้วยโค้ด: พูดถึงสินค้าอะไร ขอจัดสเปคไหม ใช้ภาษาอะไร
+import { CATEGORIES } from '../../shared/catalog.js';
+
 const KEYWORDS = {
   notebook: ['โน้ตบุ๊ก', 'โน้ตบุ๊ค', 'โน๊ตบุ๊ก', 'โน๊ตบุ๊ค', 'โน็ตบุ๊ก', 'โน๊ตบุค', 'โน้ตบุค', 'แล็ปท็อป', 'แลปท็อป', 'แล็บท็อป', 'notebook', 'laptop'],
   cpu: ['ซีพียู', 'โปรเซสเซอร์', 'cpu', 'processor'],
@@ -18,8 +20,11 @@ const mentions = (text, word) => (/^[a-z ]+$/.test(word)
   ? new RegExp(`(^|[^a-z])${word}s?($|[^a-z])`).test(text)
   : text.includes(word));
 
-export const mentionedCategories = (text) => Object.keys(KEYWORDS)
-  .filter((c) => KEYWORDS[c].some((w) => mentions(text.toLowerCase(), w)));
+// หมวดที่ผู้ดูแลเพิ่มเองใช้ชื่อหมวดเป็นคำค้น
+const wordsFor = (key) => KEYWORDS[key] ?? [CATEGORIES[key].th, CATEGORIES[key].en].map((w) => w.toLowerCase());
+
+export const mentionedCategories = (text) => Object.keys(CATEGORIES)
+  .filter((c) => wordsFor(c).some((w) => mentions(text.toLowerCase(), w)));
 
 export const namedProducts = (text, products) => {
   const t = text.toLowerCase();

@@ -9,6 +9,8 @@ export const EVENTS = {
   image_deleted: { icon: '🖼️', group: 'product', th: 'ลบรูปสินค้า', en: 'Photo deleted' },
   stock: { icon: '📦', group: 'product', th: 'ปรับสต็อก', en: 'Stock adjusted' },
   low_stock: { icon: '⚠️', group: 'product', th: 'สินค้าใกล้หมด', en: 'Low stock' },
+  sold_out: { icon: '⛔', group: 'product', th: 'สินค้าหมด', en: 'Sold out' },
+  category: { icon: '🗂️', group: 'product', th: 'หมวดหมู่', en: 'Category' },
   sale: { icon: '🏷️', group: 'product', th: 'ลดราคาทั้งหมวด', en: 'Category sale' },
   coupon: { icon: '🎟️', group: 'product', th: 'คูปอง', en: 'Coupon' },
   review_new: { icon: '⭐', group: 'order', th: 'รีวิวใหม่', en: 'New review' },
@@ -21,6 +23,8 @@ export const EVENTS = {
   order_status: { icon: '🚚', group: 'order', th: 'สถานะคำสั่งซื้อ', en: 'Order status' },
   claim_new: { icon: '🛠️', group: 'claim', th: 'แจ้งเคลมใหม่', en: 'New warranty claim' },
   claim_status: { icon: '🛠️', group: 'claim', th: 'ความคืบหน้าการเคลม', en: 'Claim update' },
+  reset_request: { icon: '🔑', group: 'member', th: 'ลืมรหัสผ่าน', en: 'Forgot password' },
+  password_reset: { icon: '🔑', group: 'member', th: 'ออกรหัสผ่านชั่วคราว', en: 'Temporary password issued' },
 };
 
 const COUPON_ACTION = {
@@ -28,11 +32,20 @@ const COUPON_ACTION = {
   off: { th: 'ปิดใช้', en: 'Turned off' }, deleted: { th: 'ลบ', en: 'Deleted' },
 };
 
+const CATEGORY_ACTION = {
+  created: { th: 'สร้าง', en: 'Created' }, renamed: { th: 'แก้ชื่อ', en: 'Renamed' }, deleted: { th: 'ลบ', en: 'Deleted' },
+  on: { th: 'เปิดหมวด', en: 'Opened' }, off: { th: 'ปิดหมวด', en: 'Closed' },
+};
+
 // คืน { icon, title, text } ตามภาษา
 export function describeEvent({ kind, ref, detail }, lang) {
   const type = EVENTS[kind] ?? { icon: '•', th: kind, en: kind };
   let text = detail;
   if (kind === 'coupon') text = COUPON_ACTION[detail]?.[lang] ?? detail;
+  if (kind === 'category') {
+    const [action, count] = detail.split(':');
+    text = action === 'moved' ? (lang === 'th' ? `ย้ายสินค้าเข้า ${count} รายการ` : `${count} products moved in`) : CATEGORY_ACTION[action]?.[lang] ?? detail;
+  }
   if (kind === 'order_status') text = STATUS[detail]?.[lang] ?? detail;
   if (kind === 'claim_status') {
     const [status, ...note] = detail.split('|');

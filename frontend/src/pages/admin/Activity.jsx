@@ -13,7 +13,7 @@ export default function Activity({ handle }) {
   const [group, setGroup] = useState('');
   const list = events?.filter((e) => !group || EVENTS[e.kind]?.group === group);
   const GROUPS = [['', t('ทั้งหมด', 'All')], ['product', t('สินค้าและสต็อก', 'Products & stock')],
-    ['order', t('คำสั่งซื้อ', 'Orders')], ['claim', t('เคลม', 'Claims')]];
+    ['order', t('คำสั่งซื้อ', 'Orders')], ['claim', t('เคลม', 'Claims')], ['member', t('สมาชิก', 'Members')]];
 
   return (
     <>

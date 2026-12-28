@@ -13,6 +13,19 @@ export const CATEGORIES = {
   gear: { th: 'อุปกรณ์เสริม', en: 'Accessories' },
 };
 
+// หมวดพื้นฐานที่ระบบจัดสเปคใช้ ผู้ดูแลเพิ่มหมวดเองได้ที่หลังบ้าน (เก็บในฐานข้อมูล)
+export const BUILTIN_CATEGORIES = Object.entries(CATEGORIES).map(([key, name]) => ({ key, ...name }));
+export const ICONS = BUILTIN_CATEGORIES.map((c) => c.key);
+
+// แทนรายชื่อหมวดด้วยของจากฐานข้อมูล แก้ในออบเจกต์เดิมเพื่อให้ทุกไฟล์ที่ import ไว้เห็นพร้อมกัน
+export function setCategories(rows) {
+  for (const key of Object.keys(CATEGORIES)) delete CATEGORIES[key];
+  for (const { key, th, en, icon, active } of rows) CATEGORIES[key] = { th, en, icon, active };
+}
+
+// เฉพาะหมวดที่เปิดอยู่ สำหรับหน้าร้าน
+export const openCategories = () => Object.entries(CATEGORIES).filter(([, c]) => c.active !== false);
+
 export const STATUS = {
   pending: { th: 'รอชำระเงิน', en: 'Awaiting payment' },
   paid: { th: 'ชำระแล้ว', en: 'Paid' },
@@ -43,6 +56,10 @@ export function nextStatuses({ status, payment, shipped_at: shippedAt }) {
     disputed: ['completed', 'cancelled'], // ปล่อยเงินให้ร้าน หรือคืนเงินลูกค้า
   }[status] || [];
 }
+
+// ออกใบเสร็จได้เมื่อร้านได้รับเงินแล้วและไม่มีเรื่องคืนเงินค้างอยู่
+export const receiptReady = ({ status, payment }) =>
+  status === 'completed' || (payment === 'transfer' && (status === 'paid' || status === 'shipped'));
 
 // ชื่อสถานะของคำสั่งซื้อ (รับที่ร้าน: "จัดส่งแล้ว" หมายถึงพร้อมให้มารับ)
 export function statusName({ status, shipping_method: method }) {

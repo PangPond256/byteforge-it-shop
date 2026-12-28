@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import ReceiptButton from '../../components/ReceiptButton.jsx';
 import { Table } from '../../components/Table.jsx';
 import { useData } from '../../hooks/useData.js';
 import { useLang } from '../../i18n.jsx';
 import { api } from '../../lib/api.js';
 import { baht, time } from '../../lib/format.js';
-import { PAYMENTS, STATUS, nextStatuses, statusName } from '../../../../shared/catalog.js';
+import { PAYMENTS, STATUS, nextStatuses, receiptReady, statusName } from '../../../../shared/catalog.js';
 
 export default function Orders({ handle, onChange }) {
   const { lang, t } = useLang();
@@ -93,6 +94,7 @@ export default function Orders({ handle, onChange }) {
             <span className={`tag ${o.status}`}>{t(statusName(o))}</span>
             {o.tracking && <div><small>{o.tracking}</small></div>}
             {o.problem && <div className="error">{o.problem}</div>}
+            {receiptReady(o) && <div><ReceiptButton load={() => api(`/api/admin/orders/${o.id}/receipt`)} /></div>}
           </td>
           <td>
             {nextStatuses(o).map((s) => (

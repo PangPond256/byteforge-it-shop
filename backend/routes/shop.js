@@ -5,11 +5,13 @@ import { fail } from '../lib/errors.js';
 import { createRateLimiter } from '../lib/rateLimit.js';
 import { integer } from '../lib/validate.js';
 import { BANNER_ORDER, BANNER_SQL, MAX_SLIDES, sendBannerImage } from '../services/banners.js';
+import { SELLABLE, loadCategories } from '../services/categories.js';
 import { fileClaim } from '../services/claims.js';
 import { applyCoupon, publicCoupons } from '../services/coupons.js';
 import { addReview, productReviews } from '../services/reviews.js';
 import { confirmReceived, findOrder, reportProblem, submitSlip } from '../services/escrow.js';
 import { createOrder, publicOrder, withItems } from '../services/orders.js';
+import { buildReceipt } from '../services/receipts.js';
 import { PRODUCTS_SQL, toShopProduct, unitPrice } from '../services/products.js';
 import { shippingSettings } from '../services/settings.js';
 
@@ -18,8 +20,10 @@ export function shopRouter(db, members) {
   const ordering = createRateLimiter(20, 10 * 60 * 1000); // กันสั่งป่วนจนสต็อกหมด
   const coupons = createRateLimiter(40, 10 * 60 * 1000); // กันเดารหัสคูปอง
 
+  router.get('/categories', async (req, res) => res.json(await loadCategories(db)));
+
   router.get('/products', async (req, res) => {
-    const products = await db.all(`${PRODUCTS_SQL} WHERE p.active ORDER BY p.category, p.price, p.id`);
+    const products = await db.all(`${PRODUCTS_SQL} WHERE ${SELLABLE} ORDER BY p.category, p.price, p.id`);
     res.json(products.map(toShopProduct));
   });
 
@@ -44,7 +48,7 @@ export function shopRouter(db, members) {
     const items = Array.isArray(req.body.items) ? req.body.items.slice(0, 50) : [];
     let subtotal = 0;
     for (const item of items) {
-      const p = await db.get('SELECT price, sale_price FROM products WHERE id = $1 AND active',
+      const p = await db.get(`SELECT price, sale_price FROM products p WHERE id = $1 AND ${SELLABLE}`,
         [integer(item?.id, ['รหัสสินค้า', 'product id'], 1)]);
       if (p) subtotal += unitPrice(p) * integer(item.qty, ['จำนวน', 'quantity'], 1, 99);
     }
@@ -77,6 +81,14 @@ export function shopRouter(db, members) {
 
   router.post('/track', async (req, res) => {
     res.json(await lookup(req.body));
+  });
+
+  // ที่อยู่แสดงเฉพาะสมาชิกเจ้าของคำสั่งซื้อ คนที่รู้แค่เลขกับเบอร์เห็นเพียงชื่อ
+  router.post('/track/receipt', async (req, res) => {
+    const order = await findOrder(db, req.body);
+    const customer = await members.current(req);
+    const own = Boolean(customer) && customer.id === order.customer_id && !customer.must_change_password;
+    res.set('Cache-Control', 'no-store').json(await buildReceipt(db, order, { withAddress: own }));
   });
 
   for (const [path, action] of [['slip', submitSlip], ['confirm', confirmReceived], ['problem', reportProblem], ['claim', fileClaim], ['review', addReview]]) {

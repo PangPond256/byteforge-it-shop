@@ -10,6 +10,7 @@ export default function Service({ handle, toast }) {
   const [shipping, reload] = useData('/api/admin/shipping', handle);
   const [busy, setBusy] = useState(false);
   const [alert] = useData('/api/admin/stock-alert', handle);
+  const [shop] = useData('/api/admin/shop-info', handle);
 
   async function run(fn) {
     setBusy(true);
@@ -52,7 +53,16 @@ export default function Service({ handle, toast }) {
     });
   }
 
-  if (!shipping || !alert) return null;
+  function saveShop(e) {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    run(async () => {
+      await api('/api/admin/shop-info', data, 'PUT');
+      toast(t('บันทึกแล้ว', 'Saved'));
+    });
+  }
+
+  if (!shipping || !alert || !shop) return null;
   return (
     <div className="columns">
       <form className="panel form" onSubmit={saveShipping}>
@@ -70,6 +80,23 @@ export default function Service({ handle, toast }) {
           <textarea name="pickupAddress" maxLength="500" defaultValue={shipping.pickupAddress} />
         </label>
         <button disabled={busy}>{t('บันทึก', 'Save')}</button>
+      </form>
+      <form className="panel form" onSubmit={saveShop}>
+        <h3>{t('ข้อมูลร้านบนใบเสร็จ', 'Shop details on receipts')}</h3>
+        <label>{t('ชื่อร้านหรือชื่อผู้ขาย', 'Shop or seller name')}
+          <input name="name" required maxLength="100" defaultValue={shop.name} />
+        </label>
+        <label>{t('ที่อยู่', 'Address')}
+          <textarea name="address" maxLength="500" defaultValue={shop.address} />
+        </label>
+        <label>{t('เบอร์โทร', 'Phone number')}
+          <input name="phone" type="tel" maxLength="30" defaultValue={shop.phone} />
+        </label>
+        <label>{t('เลขประจำตัวผู้เสียภาษี 13 หลัก (ถ้ามี)', '13-digit tax ID (optional)')}
+          <input name="taxId" inputMode="numeric" pattern="\d{13}" maxLength="13" defaultValue={shop.taxId} />
+        </label>
+        <button disabled={busy}>{t('บันทึก', 'Save')}</button>
+        <small className="muted">{t('ใบเสร็จใช้ข้อมูลล่าสุดตอนเปิดดู และไม่ใช่ใบกำกับภาษี', 'Receipts show the current details and are not tax invoices.')}</small>
       </form>
       <form className="panel form" onSubmit={saveWarranty}>
         <h3>{t('ตั้งประกันทั้งหมวด', 'Warranty for a whole category')}</h3>
