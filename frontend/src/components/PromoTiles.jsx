@@ -1,4 +1,4 @@
-// ป้ายโปรเล็ก 3 ช่องใต้สไลด์ ผู้ดูแลกำหนดเองได้ ช่องที่ไม่กำหนดระบบเลือกให้
+// ป้าย 3 ช่องใต้สไลด์ ผู้ดูแลกำหนดเองได้ ช่องที่ไม่กำหนดเป็นทางเข้า จัดเอง / เซต / ช่วยเลือก
 import { Link } from 'react-router-dom';
 import { useLang } from '../i18n.jsx';
 import { baht } from '../lib/format.js';
@@ -8,25 +8,25 @@ const THEMES = ['deal', 'build', 'note']; // สีตามช่อง
 export default function PromoTiles({ products, custom = [] }) {
   const { lang, t } = useLang();
   const shown = products.filter((p) => p.stock > 0 && p.images.length);
-  const off = (p) => (p.list_price ? 1 - p.price / p.list_price : 0);
-  // ไม่มีของลดราคา ใช้สินค้ามาใหม่แทน
-  const deal = [...shown].sort((a, b) => off(b) - off(a) || b.id - a.id)[0];
-  const part = shown.filter((p) => p.category === 'gpu').sort((a, b) => b.price - a.price)[0];
+  // รูปตัวแทนของแต่ละทาง: ใช้สินค้าจริงในร้าน
+  const image = (category) => {
+    const found = shown.filter((p) => p.category === category).sort((a, b) => b.price - a.price)[0];
+    return found && `/api/images/${found.images[0]}`;
+  };
 
-  const note = shown.filter((p) => p.category === 'notebook').sort((a, b) => a.price - b.price)[0];
-
+  // ค่าเริ่มต้นคือทางเข้าซื้อคอมสามแบบ ตามความพร้อมของลูกค้า
   const auto = [
-    deal && {
-      to: `/product/${deal.id}`, image: `/api/images/${deal.images[0]}`, title: deal.name, more: baht(deal.price),
-      label: off(deal) ? t(`ดีลเด็ด ลด ${Math.round(off(deal) * 100)}%`, `Top deal -${Math.round(off(deal) * 100)}%`) : t('มาใหม่', 'Just in'),
+    {
+      to: '/build?mode=manual', image: image('gpu'), label: t('จัดสเปคคอม', 'PC builder'),
+      title: t('เลือกชิ้นส่วนเอง', 'Pick your own parts'), more: `${t('เริ่มจัด', 'Start')} →`,
     },
     {
-      to: '/build', image: part && `/api/images/${part.images[0]}`,
-      label: t('จัดสเปคคอม', 'PC builder'), title: t('บอกงบ เราจัดให้', 'Tell us your budget'), more: `${t('เริ่มเลย', 'Start')} →`,
+      to: '/sets', image: image('case'), label: t('เซตคอม', 'PC sets'),
+      title: t('ชุดพร้อมซื้อ เช็กความเข้ากันแล้ว', 'Ready sets, compatibility checked'), more: `${t('ดูเซต', 'See sets')} →`,
     },
-    note && {
-      to: '/products?category=notebook', image: `/api/images/${note.images[0]}`, label: t('โน้ตบุ๊ก', 'Notebooks'),
-      title: t('พร้อมใช้ ไม่ต้องประกอบ', 'Ready to use, no building'), more: t(`เริ่ม ${baht(note.price)}`, `From ${baht(note.price)}`),
+    {
+      to: '/build?mode=help', image: image('cpu'), label: t('ช่วยเลือก', 'Help me choose'),
+      title: t('บอกการใช้งานและงบ เราจัดให้', 'Tell us the use and budget'), more: `${t('ให้ช่วยจัด', 'Get a build')} →`,
     },
   ];
   const tiles = auto.map((fallback, i) => {
@@ -45,7 +45,7 @@ export default function PromoTiles({ products, custom = [] }) {
 
   return (
     <div className="promo-tiles">
-      {tiles.map((tile, i) => tile && (
+      {tiles.map((tile, i) => (
         <Link key={THEMES[i]} className={`promo-tile ${THEMES[i]}`} to={tile.to}>
           <span>
             {tile.label && <small>{tile.label}</small>}

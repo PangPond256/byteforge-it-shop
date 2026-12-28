@@ -23,8 +23,9 @@ export default function Builder({ products, build, setBuild, add, games, setGame
   // เปิดจากลิงก์ที่แชร์: ?parts=รหัสสินค้า,…
   const [params, setParams] = useSearchParams();
   const shared = params.get('parts');
-  // ยังไม่มีชิ้นส่วน เปิดตัวช่วยจัดไว้ให้ก่อน
-  const [auto, setAuto] = useState(() => !shared && !Object.values(build).some(Boolean));
+  // ลิงก์ระบุโหมดได้ (?mode=manual|help) ถ้าไม่ระบุและยังไม่มีชิ้นส่วน เปิดตัวช่วยจัดไว้ให้ก่อน
+  const mode = params.get('mode');
+  const [auto, setAuto] = useState(() => (mode ? mode === 'help' : !shared && !Object.values(build).some(Boolean)));
   useEffect(() => {
     if (!shared) return;
     const ids = shared.split(',').map(Number);

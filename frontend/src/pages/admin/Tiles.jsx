@@ -11,9 +11,9 @@ export default function Tiles({ handle, toast }) {
   const [editing, setEditing] = useState(null);
   const names = [t('ช่องซ้าย', 'Left tile'), t('ช่องกลาง', 'Middle tile'), t('ช่องขวา', 'Right tile')];
   const automatic = [
-    t('ระบบเลือก: สินค้าลดแรงสุด หรือสินค้ามาใหม่', 'Automatic: biggest discount, or the newest product'),
-    t('ระบบเลือก: ทางลัดไปจัดสเปคคอม', 'Automatic: PC builder shortcut'),
-    t('ระบบเลือก: ทางลัดไปโน้ตบุ๊ก', 'Automatic: notebook shortcut'),
+    t('ระบบเลือก: ทางเข้าจัดสเปคเอง', 'Automatic: pick your own parts'),
+    t('ระบบเลือก: ทางเข้าเซตคอม', 'Automatic: PC sets'),
+    t('ระบบเลือก: ทางเข้าช่วยเลือกตามงบ', 'Automatic: help me choose'),
   ];
 
   async function reset(slot) {

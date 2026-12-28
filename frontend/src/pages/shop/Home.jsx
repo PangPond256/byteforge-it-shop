@@ -1,4 +1,4 @@
-// หน้าแรก: สไลด์โปรโมชัน เซตคอมแนะนำ และชั้นสินค้า
+// หน้าแรก: สไลด์ ทางเข้าสามแบบ หมวด ของลดราคา เซตคอม แท็บสินค้า บริการ และบทความ
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import BudgetPicks from '../../components/BudgetPicks.jsx';
@@ -17,22 +17,51 @@ import { USES, recommend } from '../../../../shared/pcBuilder.js';
 // งบที่ใช้จัดเซตแนะนำ (ชุดสำนักงานเลือกชุดที่คุ้มที่สุดภายในงบ)
 const SETS = { office: 30000, gaming: 35000, creator: 60000 };
 
-function Shelf({ title, more, brands, products, add, compare }) {
+// ชั้นสินค้าเดียว สลับดูตามแท็บ แทนการเรียงหลายชั้นต่อกันจนหน้ายาว
+function ProductTabs({ products, best, add, compare }) {
   const { t } = useLang();
-  if (!products.length) return null;
+  const [picked, setPicked] = useState('new');
+  const inStock = products.filter((p) => p.stock > 0);
+  const byIds = (ids) => ids.map((id) => products.find((p) => p.id === id)).filter(Boolean);
+  const tabs = [
+    { key: 'new', name: t('มาใหม่', 'New'), more: '/products', items: [...inStock].sort((a, b) => b.id - a.id) },
+    { key: 'best', name: t('ขายดี', 'Best sellers'), items: byIds(best) },
+    ...openCategories().map(([key, name]) => ({
+      key, name: t(name), more: `/products?category=${key}`,
+      items: inStock.filter((p) => p.category === key).sort((a, b) => a.price - b.price),
+    })),
+    { key: 'recent', name: t('ดูล่าสุด', 'Recently viewed'), items: byIds(recentIds()) },
+  ].filter((tab) => tab.items.length);
+  const tab = tabs.find((x) => x.key === picked) ?? tabs[0];
+  if (!tab) return null;
+
+  // แบรนด์ที่มีของมากสุดในหมวดที่เปิดอยู่
+  const count = {};
+  if (tab.more?.includes('category=')) for (const p of tab.items) count[p.brand] = (count[p.brand] || 0) + 1;
+  const brands = Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 6);
+
   return (
-    <section>
-      <div className="section-head">
-        <h2>{title}</h2>
-        {brands?.length > 1 && (
+    <>
+      {tab.key === 'notebook' && <BudgetPicks products={products} />}
+      <section>
+        <div className="section-head">
+          <h2>{t('เลือกดูสินค้า', 'Shop products')}</h2>
+          {tab.more && <Link to={tab.more}>{t('ดูทั้งหมด', 'View all')} →</Link>}
+        </div>
+        <div className="home-tabs" role="group" aria-label={t('ประเภทสินค้า', 'Product type')}>
+          {tabs.map((x) => (
+            <button type="button" key={x.key} className={x.key === tab.key ? 'on' : ''} aria-pressed={x.key === tab.key}
+              onClick={() => setPicked(x.key)}>{x.name}</button>
+          ))}
+        </div>
+        {brands.length > 1 && (
           <div className="shelf-brands">
-            {brands.map((b) => <Link key={b} to={`${more}&brand=${encodeURIComponent(b)}`}>{b}</Link>)}
+            {brands.map((b) => <Link key={b} to={`${tab.more}&brand=${encodeURIComponent(b)}`}>{b}</Link>)}
           </div>
         )}
-        {more && <Link to={more}>{t('ดูทั้งหมด', 'View all')} →</Link>}
-      </div>
-      <div className="grid shelf">{products.map((p) => <ProductCard key={p.id} product={p} add={add} compare={compare} />)}</div>
-    </section>
+        <div className="grid shelf">{tab.items.slice(0, 5).map((p) => <ProductCard key={p.id} product={p} add={add} compare={compare} />)}</div>
+      </section>
+    </>
   );
 }
 
@@ -110,17 +139,9 @@ export default function Home({ products, add, compare, openChat, setBuild }) {
   useEffect(() => { api('/api/articles').then(setArticles).catch(() => {}); }, []);
   useEffect(() => { api('/api/home').then(setHome).catch(() => setHome({ banners: [], tiles: [], best: [] })); }, []);
 
-  const byIds = (ids) => ids.map((id) => products.find((p) => p.id === id)).filter(Boolean);
   const discount = (p) => 1 - p.price / p.list_price;
   const sale = products.filter((p) => p.list_price && p.stock > 0).sort((a, b) => discount(b) - discount(a)).slice(0, 8);
-  const newest = products.filter((p) => p.stock > 0).sort((a, b) => b.id - a.id).slice(0, 5);
   const shelf = { add, compare };
-  // แบรนด์ที่มีของมากสุดในหมวด
-  const brandsOf = (cat) => {
-    const count = {};
-    for (const p of products) if (p.category === cat && p.stock > 0) count[p.brand] = (count[p.brand] || 0) + 1;
-    return Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 6);
-  };
 
   return (
     <>
@@ -131,23 +152,7 @@ export default function Home({ products, add, compare, openChat, setBuild }) {
       <CategoryStrip />
       <SaleRail products={sale} {...shelf} />
       <ReadySets products={products} add={add} setBuild={setBuild} />
-      <BudgetPicks products={products} />
-      <Shelf title={t('ขายดีใน 30 วัน', 'Best sellers this month')} products={byIds(home?.best ?? []).slice(0, 5)} {...shelf} />
-      <Shelf title={t('สินค้ามาใหม่', 'New arrivals')} more="/products" products={newest} {...shelf} />
-      {['notebook', 'gpu', 'cpu', 'monitor', 'gear', ...openCategories().map(([k]) => k).filter((k) => k.startsWith('cat-'))].map((cat) => (
-        <Shelf key={cat} title={t(CATEGORIES[cat])} more={`/products?category=${cat}`} brands={brandsOf(cat)} {...shelf}
-          products={products.filter((p) => p.category === cat && p.stock > 0).sort((a, b) => a.price - b.price).slice(0, 5)} />
-      ))}
-      <Shelf title={t('ดูล่าสุด', 'Recently viewed')} products={byIds(recentIds()).slice(0, 5)} {...shelf} />
-      {articles.length > 0 && (
-        <section>
-          <div className="section-head">
-            <h2>{t('บทความแนะนำการเลือกซื้อ', 'Buying guides')}</h2>
-            <Link to="/articles">{t('ดูทั้งหมด', 'View all')} →</Link>
-          </div>
-          <ArticleCards articles={articles.slice(0, 3)} />
-        </section>
-      )}
+      <ProductTabs products={products} best={home?.best ?? []} {...shelf} />
       <section>
         <h2>{t('ทำไมต้อง ByteForge', 'Why ByteForge')}</h2>
         <div className="features">
@@ -173,6 +178,15 @@ export default function Home({ products, add, compare, openChat, setBuild }) {
           </Link>
         </div>
       </section>
+      {articles.length > 0 && (
+        <section>
+          <div className="section-head">
+            <h2>{t('บทความแนะนำการเลือกซื้อ', 'Buying guides')}</h2>
+            <Link to="/articles">{t('ดูทั้งหมด', 'View all')} →</Link>
+          </div>
+          <ArticleCards articles={articles.slice(0, 3)} />
+        </section>
+      )}
     </>
   );
 }

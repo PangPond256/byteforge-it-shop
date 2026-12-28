@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 const PAGE = 20; // แสดงทีละเท่านี้ หน้าจะได้ไม่ยาวเกินไป
+import { Link } from 'react-router-dom';
 import CategoryIcon from '../../components/CategoryIcon.jsx';
 import { ProductCard } from '../../components/product.jsx';
 import ProductRow from '../../components/ProductRow.jsx';
@@ -36,6 +37,7 @@ export default function Catalog({ products, add, compare }) {
   const [more, setMore] = useState({ key: '', count: PAGE });
   const shown = more.key === filterKey ? more.count : PAGE;
   if (sort) list.sort((a, b) => (sort === 'asc' ? a.price - b.price : b.price - a.price));
+  list.sort((a, b) => !a.stock - !b.stock); // ของหมดอยู่ท้ายรายการเสมอ
 
   // ป้ายตัวกรองที่เลือกอยู่ กดเพื่อเอาออก
   const active = [
@@ -49,6 +51,12 @@ export default function Catalog({ products, add, compare }) {
 
   return (
     <>
+      <p className="crumbs">
+        <Link to="/">{t('หน้าแรก', 'Home')}</Link> /{' '}
+        {CATEGORIES[category]
+          ? <><Link to="/products">{t('สินค้าทั้งหมด', 'All products')}</Link> / <span className="muted">{t(CATEGORIES[category])}</span></>
+          : <span className="muted">{t('สินค้าทั้งหมด', 'All products')}</span>}
+      </p>
       <header className="list-head">
         <CategoryIcon category={CATEGORIES[category] ? category : 'all'} size={30} />
         <div>

@@ -7,7 +7,7 @@ import Chat from '../../components/chat/Chat.jsx';
 import Footer from '../../components/Footer.jsx';
 import Sidebar from '../../components/Sidebar.jsx';
 import TopBar from '../../components/TopBar.jsx';
-import { CartIcon, TruckIcon, UserIcon } from '../../components/icons.jsx';
+import { CartIcon, GridIcon, HomeIcon, TruckIcon, UserIcon, WrenchIcon } from '../../components/icons.jsx';
 import { useCompare } from '../../hooks/useCompare.js';
 import { useCart } from '../../hooks/useCart.js';
 import { useToast } from '../../hooks/useToast.jsx';
@@ -88,11 +88,11 @@ export default function Shop() {
           <NavLink to="/track" className="icon-link" title={t('คำสั่งซื้อและประกัน', 'Orders & warranty')}>
             <TruckIcon /><small>{t('ติดตาม', 'Track')}</small>
           </NavLink>
-          <NavLink to="/account" className="icon-link" onClick={openSignIn} title={me ? me.name || me.username : t('เข้าสู่ระบบ / สมัครสมาชิก', 'Sign in / sign up')}>
+          <NavLink to="/account" className="icon-link in-tabbar" onClick={openSignIn} title={me ? me.name || me.username : t('เข้าสู่ระบบ / สมัครสมาชิก', 'Sign in / sign up')}>
             <UserIcon /><small>{me ? (me.name.split(' ')[0] || me.username) : t('สมาชิก', 'Sign in')}</small>
           </NavLink>
           {me && !me.mustChange && <Bell key={me.username || me.phone} url="/api/account/notifications" link={() => '/track'} />}
-          <NavLink to="/cart" className="icon-link" title={t('ตะกร้าสินค้า', 'Cart')}>
+          <NavLink to="/cart" className="icon-link in-tabbar" title={t('ตะกร้าสินค้า', 'Cart')}>
             <CartIcon /><small>{t('ตะกร้า', 'Cart')}</small>
             {cart.count > 0 && <span className="badge">{cart.count}</span>}
           </NavLink>
@@ -101,9 +101,9 @@ export default function Shop() {
         <nav>
           <CategoryMenu products={products ?? []} />
           <div className="nav-links">
-          <NavLink to="/" end>{t('หน้าแรก', 'Home')}</NavLink>
-          <NavLink to="/products">{t('สินค้า', 'Products')}</NavLink>
-          <NavLink to="/build">{t('จัดสเปคคอม', 'PC builder')}</NavLink>
+          <NavLink to="/" end className="in-tabbar">{t('หน้าแรก', 'Home')}</NavLink>
+          <NavLink to="/products" className="in-tabbar">{t('สินค้า', 'Products')}</NavLink>
+          <NavLink to="/build" className="in-tabbar">{t('จัดสเปคคอม', 'PC builder')}</NavLink>
           <NavLink to="/sets">{t('เซตคอม', 'PC sets')}</NavLink>
           <NavLink to="/articles">{t('บทความ', 'Articles')}</NavLink>
           <NavLink to="/wishlist">♥ {t('โปรด', 'Saved')}{wishlist.count > 0 && ` (${wishlist.count})`}</NavLink>
@@ -137,6 +137,16 @@ export default function Shop() {
       </main>
       </div>
       <Footer />
+      <nav className="tab-bar" aria-label={t('เมนูหลัก', 'Main menu')}>
+        <NavLink to="/" end><HomeIcon />{t('หน้าแรก', 'Home')}</NavLink>
+        <NavLink to="/products"><GridIcon />{t('สินค้า', 'Products')}</NavLink>
+        <NavLink to="/build" className="main-tab"><span><WrenchIcon /></span>{t('จัดสเปค', 'Build')}</NavLink>
+        <NavLink to="/cart">
+          <CartIcon />{t('ตะกร้า', 'Cart')}
+          {cart.count > 0 && <span className="badge">{cart.count}</span>}
+        </NavLink>
+        <NavLink to="/account" onClick={openSignIn}><UserIcon />{me ? t('บัญชี', 'Account') : t('สมาชิก', 'Sign in')}</NavLink>
+      </nav>
       <CompareBar compare={compare} />
       <Chat url="/api/chat" title={t('ถามผู้ช่วย AI', 'Ask the AI')} products={products} add={cart.add}
         open={chatOpen} setOpen={setChatOpen} draft={draft} setDraft={setDraft}
