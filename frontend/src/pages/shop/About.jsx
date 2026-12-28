@@ -5,6 +5,7 @@ import { useShipping } from '../../hooks/useShipping.js';
 import { useLang } from '../../i18n.jsx';
 import { api } from '../../lib/api.js';
 import { baht } from '../../lib/format.js';
+import { PAY_WITHIN_HOURS } from '../../../../shared/catalog.js';
 
 export default function About() {
   const { t } = useLang();
@@ -32,7 +33,10 @@ export default function About() {
       </>
     )],
     payment: ['🔒', t('การชำระเงิน', 'Payment'), (
-      <p>{t('โอนเงิน ร้านพักเงินไว้จนคุณกดยืนยันว่าได้รับของ หรือเก็บเงินปลายทาง', 'Bank transfer, held until you confirm receipt, or cash on delivery')}</p>
+      <>
+        <p>{t('โอนเงิน ร้านพักเงินไว้จนคุณกดยืนยันว่าได้รับของ หรือเก็บเงินปลายทาง', 'Bank transfer, held until you confirm receipt, or cash on delivery')}</p>
+        <p>{t(`โอนเงินต้องแนบสลิปภายใน ${PAY_WITHIN_HOURS} ชั่วโมง มิฉะนั้นคำสั่งซื้อจะถูกยกเลิกอัตโนมัติ`, `Attach your transfer slip within ${PAY_WITHIN_HOURS} hours or the order is cancelled automatically`)}</p>
+      </>
     )],
     warranty: ['🛠', t('ประกันและเคลม', 'Warranty'), (
       <>

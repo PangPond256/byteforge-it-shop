@@ -35,7 +35,10 @@ function newUsername(value) {
 
 export function accountRouter(db, members) {
   const router = Router();
+  // ผิดได้ 10 ครั้งต่อบัญชี (เข้าสำเร็จจึงล้างเฉพาะบัญชีนั้น) และมีเพดานรวมต่อเครื่องที่ล้างไม่ได้
+  // ไม่อย่างนั้นคนเดารหัสจะใช้บัญชีตัวเองล้างตัวนับแล้วเดาบัญชีคนอื่นต่อได้
   const logins = createRateLimiter(10, 15 * 60 * 1000);
+  const attempts = createRateLimiter(60, 15 * 60 * 1000);
   const signups = createRateLimiter(10, 60 * 60 * 1000);
   const forgets = createRateLimiter(5, 60 * 60 * 1000);
 
@@ -61,15 +64,17 @@ export function accountRouter(db, members) {
   });
 
   router.post('/login', async (req, res) => {
-    if (!logins.hit(req.ip)) fail(429, 'ลองผิดหลายครั้ง กรุณารอ 15 นาที', 'Too many attempts; wait 15 minutes');
-    const customer = await findByLogin(db, String(req.body.username ?? req.body.phone ?? '').trim());
+    const login = String(req.body.username ?? req.body.phone ?? '').trim();
+    const customer = await findByLogin(db, login);
+    const key = `${req.ip}|${customer?.id ?? login.toLowerCase()}`;
+    if (!attempts.hit(req.ip) || !logins.hit(key)) fail(429, 'ลองผิดหลายครั้ง กรุณารอ 15 นาที', 'Too many attempts; wait 15 minutes');
     if (!customer || !verifyPassword(String(req.body.password ?? ''), customer.password)) {
       fail(401, 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', 'Wrong username or password');
     }
     if (customer.must_change_password && customer.temp_password_expires < new Date()) {
       fail(401, 'รหัสผ่านชั่วคราวหมดอายุแล้ว กรุณาขอใหม่จากร้าน', 'This temporary password has expired; ask the shop for a new one');
     }
-    logins.reset(req.ip);
+    logins.reset(key);
     // จำรหัสได้แล้ว ไม่ต้องให้ร้านออกรหัสชั่วคราว
     await db.pool.query('UPDATE customers SET reset_requested_at = NULL WHERE id = $1', [customer.id]);
     await members.start(res, customer.id);
@@ -112,9 +117,10 @@ export function accountRouter(db, members) {
     const { must_change_password: forced, password: stored } = req.customer;
     // เพิ่งเข้าด้วยรหัสชั่วคราว ไม่ต้องกรอกซ้ำ แต่ห้ามตั้งเป็นรหัสเดิม
     if (!forced) {
-      if (!logins.hit(req.ip)) fail(429, 'ลองผิดหลายครั้ง กรุณารอ 15 นาที', 'Too many attempts; wait 15 minutes');
+      const key = `${req.ip}|${req.customer.id}`;
+      if (!logins.hit(key)) fail(429, 'ลองผิดหลายครั้ง กรุณารอ 15 นาที', 'Too many attempts; wait 15 minutes');
       if (!verifyPassword(String(req.body.current ?? ''), stored)) fail(403, 'รหัสผ่านเดิมไม่ถูกต้อง', 'The current password is wrong');
-      logins.reset(req.ip);
+      logins.reset(key);
     }
     const password = newPassword(req.body.password);
     if (forced && verifyPassword(password, stored)) fail(400, 'กรุณาตั้งรหัสใหม่ที่ไม่ใช่รหัสชั่วคราว', 'Choose a password other than the temporary one');
