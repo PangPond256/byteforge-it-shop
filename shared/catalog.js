@@ -15,7 +15,9 @@ export const CATEGORIES = {
 
 // หมวดพื้นฐานที่ระบบจัดสเปคใช้ ผู้ดูแลเพิ่มหมวดเองได้ที่หลังบ้าน (เก็บในฐานข้อมูล)
 export const BUILTIN_CATEGORIES = Object.entries(CATEGORIES).map(([key, name]) => ({ key, ...name }));
-export const ICONS = BUILTIN_CATEGORIES.map((c) => c.key);
+// ไอคอนที่เลือกได้ตอนสร้างหมวด: ของหมวดพื้นฐาน บวกไอคอนสำหรับหมวดที่ร้านอาจเพิ่ม
+export const ICONS = [...BUILTIN_CATEGORIES.map((c) => c.key),
+  'keyboard', 'mouse', 'headset', 'speaker', 'network', 'printer', 'ups', 'chair', 'camera', 'tablet', 'cable', 'software'];
 
 // แทนรายชื่อหมวดด้วยของจากฐานข้อมูล แก้ในออบเจกต์เดิมเพื่อให้ทุกไฟล์ที่ import ไว้เห็นพร้อมกัน
 export function setCategories(rows) {
