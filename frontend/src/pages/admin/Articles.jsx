@@ -62,6 +62,9 @@ export default function Articles({ handle, toast }) {
               <b>{a.title}</b>
               <span className={`tag ${a.active ? 'paid' : ''}`}>{a.active ? t('เผยแพร่', 'Published') : t('ฉบับร่าง', 'Draft')}</span>
             </div>
+            <div className="card-body">
+              <p>{a.body.replace(/^##\s*/gm, '').slice(0, 120)}{a.body.length > 120 ? '…' : ''}</p>
+            </div>
             <div className="slide-actions">
               <button onClick={() => setEditing(a)}>{t('แก้ไข', 'Edit')}</button>
               <button className="danger" onClick={() => remove(a)}>{t('ลบ', 'Delete')}</button>

@@ -50,6 +50,7 @@ export default function Reports({ handle }) {
               <tr key={p.sku + p.name}><td>{p.sku}</td><td>{p.name}</td><td>{p.qty}</td><td>{baht(p.revenue)}</td></tr>
             ))}
           </Table>
+          {!data.products.length && <p className="muted empty">{t('ยังไม่มียอดขายในช่วงวันที่นี้', 'Nothing sold in this period')}</p>}
           <h3>{t('บันทึกการขาย', 'Sales records')}</h3>
           <Table heads={[t('เลขคำสั่งซื้อ', 'Order'), t('เวลารับเงิน', 'Paid at'), t('วิธีชำระ', 'Payment'), t('สถานะ', 'Status'), t('ยอด', 'Amount')]}>
             {data.records.map((r) => (
@@ -59,6 +60,7 @@ export default function Reports({ handle }) {
               </tr>
             ))}
           </Table>
+          {!data.records.length && <p className="muted empty">{t('ยังไม่มีคำสั่งซื้อที่รับเงินในช่วงวันที่นี้', 'No paid orders in this period')}</p>}
         </>
       )}
     </>

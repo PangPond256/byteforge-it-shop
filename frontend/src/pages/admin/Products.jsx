@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Table } from '../../components/Table.jsx';
 import { useData } from '../../hooks/useData.js';
@@ -32,6 +32,8 @@ export default function Products({ handle, toast }) {
   const match = (FILTERS.find(([key]) => key === filter) ?? FILTERS[0])[2];
   const list = products?.filter((p) => match(p) && (!category || p.category === category) &&
     `${p.sku} ${p.name} ${p.brand}`.toLowerCase().includes(q.toLowerCase()));
+  const [shown, setShown] = useState(30); // แสดงทีละชุด หน้าจะได้ไม่ยาวเกินไป
+  useEffect(() => setShown(30), [q, category, filter]);
   const current = editing === 0 ? {} : products?.find((p) => p.id === editing);
   const target = products?.find((p) => p.id === adjusting);
 
@@ -54,7 +56,7 @@ export default function Products({ handle, toast }) {
         ))}
       </div>
       <Table className="product-list" heads={[t('รูป', 'Image'), t('สินค้า', 'Product'), t('หมวด', 'Category'), t('ราคา', 'Price'), t('สต็อก', 'Stock'), t('สถานะ', 'Status'), '']}>
-        {list?.map((p) => (
+        {list?.slice(0, shown).map((p) => (
           <tr key={p.id}>
             <td>{p.images.length ? <img className="mini" src={`/api/images/${p.images[0]}`} alt="" /> : '—'}</td>
             <td><b>{p.name}</b><br /><small className="muted">{p.sku}</small></td>
@@ -69,6 +71,11 @@ export default function Products({ handle, toast }) {
           </tr>
         ))}
       </Table>
+      {list?.length > shown && (
+        <button className="secondary show-more" onClick={() => setShown(shown + 30)}>
+          {t(`แสดงเพิ่ม (เหลืออีก ${list.length - shown} รายการ)`, `Show more (${list.length - shown} left)`)}
+        </button>
+      )}
       {list && !list.length && <p className="muted empty">{t('ไม่พบสินค้าตามตัวกรองนี้', 'No products match this filter')}</p>}
       {current && (
         <ProductEditor key={current.id ?? 'new'} product={current} products={products} handle={handle} reload={reload}

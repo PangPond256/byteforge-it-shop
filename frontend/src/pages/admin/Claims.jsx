@@ -23,7 +23,7 @@ export default function Claims({ handle }) {
     reload();
   }
 
-  if (claims && !claims.length) return <p className="muted">{t('ยังไม่มีเรื่องแจ้งเคลม', 'No claims yet')}</p>;
+  if (claims && !claims.length) return <p className="panel muted empty">{t('ยังไม่มีเรื่องแจ้งเคลม', 'No claims yet')}</p>;
   return (
     <Table heads={[t('คำสั่งซื้อ / เวลา', 'Order / time'), t('ลูกค้า', 'Customer'), t('สินค้าและอาการ', 'Product and fault'), t('สถานะและข้อความถึงลูกค้า', 'Status and note to customer')]}>
       {claims?.map((c) => (

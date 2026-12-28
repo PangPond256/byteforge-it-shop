@@ -19,7 +19,7 @@ export default function Reviews({ handle }) {
     reload();
   }
 
-  if (reviews && !reviews.length) return <p className="muted">{t('ยังไม่มีรีวิว', 'No reviews yet')}</p>;
+  if (reviews && !reviews.length) return <p className="panel muted empty">{t('ยังไม่มีรีวิว', 'No reviews yet')}</p>;
   return (
     <Table heads={[t('สินค้า', 'Product'), t('คะแนนและความเห็น', 'Rating and comment'), t('ผู้รีวิว', 'Reviewer'), t('หน้าร้าน', 'Visibility')]}>
       {reviews?.map((r) => (

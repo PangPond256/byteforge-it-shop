@@ -77,19 +77,30 @@ export default function Sets({ handle, toast }) {
         <button disabled={!products} onClick={() => setEditing({})}>+ {t('เพิ่มเซต', 'Add set')}</button>
       </div>
       <div className="slide-cards">
-        {sets?.map((set) => (
+        {sets?.map((set) => {
+          const parts = BUILD_SLOTS.map((slot) => products?.find((p) => p.id === Number(set.parts[slot]))).filter(Boolean);
+          const soldOut = parts.filter((p) => !p.stock).length;
+          return (
           <article key={set.id} className={set.active ? 'slide-card' : 'slide-card off'}>
             <div className="slide-info">
               <b>{set.name}</b>
               <span className={`tag ${set.active ? 'paid' : ''}`}>{set.active ? t('แสดงอยู่', 'Visible') : t('ซ่อนอยู่', 'Hidden')}</span>
               <small className="muted">{t(`${Object.keys(set.parts).length} ชิ้น`, `${Object.keys(set.parts).length} parts`)}</small>
             </div>
+            {parts.length > 0 && (
+              <div className="card-body">
+                <b className="price">{baht(parts.reduce((sum, p) => sum + price(p), 0))}</b>
+                {soldOut > 0 && <span className="tag cancelled">{t(`ของหมด ${soldOut} ชิ้น`, `${soldOut} sold out`)}</span>}
+                <ul>{parts.map((p) => <li key={p.id}>{p.name}</li>)}</ul>
+              </div>
+            )}
             <div className="slide-actions">
               <button disabled={!products} onClick={() => setEditing(set)}>{t('แก้ไข', 'Edit')}</button>
               <button className="danger" onClick={() => remove(set)}>{t('ลบ', 'Delete')}</button>
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
       {sets && !sets.length && <p className="muted empty">{t('ยังไม่มีเซต กด "เพิ่มเซต" เพื่อเริ่ม', 'No sets yet')}</p>}
       {editing && products && (

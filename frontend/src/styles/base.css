@@ -96,6 +96,8 @@ dialog.ask::backdrop, dialog.auth-dialog::backdrop { background: #0b1020a6; }
 .field.invalid input { border-color: #c02626; background: #fff6f6; box-shadow: 0 0 0 1px #c02626; }
 .field-error { color: #c02626; font-weight: 600; }
 .req { color: #c02626; font-style: normal; margin-left: 2px; }
+/* ดอกจันต้องอยู่บรรทัดเดียวกับชื่อช่อง แม้ฟอร์มจะจัด label เป็นแนวตั้ง */
+.form.login .field > label:first-child, .admin-main .form .field > label:first-child { display: block; }
 .form-alert { margin: 0; padding: 10px 12px; border: 1px solid #f0b4b4; border-radius: 8px; background: #fdecec; color: #a51d1d; font-size: 14px; }
 .password { position: relative; display: block; }
 .password input { padding-right: 48px; }
