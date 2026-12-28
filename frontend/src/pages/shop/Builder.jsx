@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import BuildActions from '../../components/BuildActions.jsx';
 import GameCheck from '../../components/GameCheck.jsx';
 import { baht } from '../../lib/format.js';
 import { useLang } from '../../i18n.jsx';
@@ -14,6 +15,17 @@ export default function Builder({ products, build, setBuild, add, games, setGame
   const [use, setUse] = useState('gaming');
   const [budget, setBudget] = useState(30000);
   const [result, setResult] = useState(null);
+
+  // เปิดจากลิงก์ที่แชร์: ?parts=รหัสสินค้า,…
+  const [params, setParams] = useSearchParams();
+  const shared = params.get('parts');
+  useEffect(() => {
+    if (!shared) return;
+    const ids = shared.split(',').map(Number);
+    setBuild(Object.fromEntries(products.filter((p) => ids.includes(p.id) && BUILD_SLOTS.includes(p.category))
+      .map((p) => [p.category, p.id])));
+    setParams({}, { replace: true });
+  }, [shared, products, setBuild, setParams]);
 
   const picked = Object.fromEntries(BUILD_SLOTS
     .map((cat) => [cat, products.find((p) => p.id === build[cat] && p.stock > 0)])
@@ -92,6 +104,7 @@ export default function Builder({ products, build, setBuild, add, games, setGame
         onClick={() => { add(parts.map((p) => p.id)); navigate('/cart'); }}>
         {t('ใส่ตะกร้าทั้งชุด', 'Add the whole build to cart')}
       </button>
+      {parts.length > 0 && <BuildActions parts={parts} warnings={warnings} />}
     </>
   );
 }

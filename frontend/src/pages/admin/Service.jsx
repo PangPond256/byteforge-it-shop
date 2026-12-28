@@ -9,6 +9,7 @@ export default function Service({ handle, toast }) {
   const { t } = useLang();
   const [shipping, reload] = useData('/api/admin/shipping', handle);
   const [busy, setBusy] = useState(false);
+  const [alert] = useData('/api/admin/stock-alert', handle);
 
   async function run(fn) {
     setBusy(true);
@@ -42,7 +43,16 @@ export default function Service({ handle, toast }) {
     });
   }
 
-  if (!shipping) return null;
+  function saveAlert(e) {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    run(async () => {
+      await api('/api/admin/stock-alert', data, 'PUT');
+      toast(t('บันทึกแล้ว', 'Saved'));
+    });
+  }
+
+  if (!shipping || !alert) return null;
   return (
     <div className="columns">
       <form className="panel form" onSubmit={saveShipping}>
@@ -69,6 +79,14 @@ export default function Service({ handle, toast }) {
         </label>
         <button disabled={busy}>{t('ใช้กับทั้งหมวด', 'Apply')}</button>
         <small className="muted">{t('ตั้งรายรุ่นได้ที่หน้าแก้ไขสินค้า คำสั่งซื้อที่บันทึกระยะประกันไว้แล้วจะไม่เปลี่ยน', 'Per-product values are on the product form. Orders that already recorded a warranty keep it.')}</small>
+      </form>
+      <form className="panel form" onSubmit={saveAlert}>
+        <h3>{t('เตือนสต็อกใกล้หมด', 'Low stock alert')}</h3>
+        <label>{t('เตือนเมื่อเหลือไม่เกิน (ชิ้น, 0 = เฉพาะของหมด)', 'Alert when this many or fewer are left (0 = sold out only)')}
+          <input name="level" type="number" min="0" max="100" required defaultValue={alert.level} />
+        </label>
+        <button disabled={busy}>{t('บันทึก', 'Save')}</button>
+        <small className="muted">{t('ตัวเลขแดงบนเมนูสินค้านับเฉพาะของหมด ส่วนของใกล้หมดดูที่หน้าภาพรวม', 'The red number on the Products menu counts sold out items only; low stock is listed on the Overview.')}</small>
       </form>
     </div>
   );

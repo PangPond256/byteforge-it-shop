@@ -6,14 +6,17 @@ import { createRateLimiter } from '../lib/rateLimit.js';
 import { integer } from '../lib/validate.js';
 import { BANNER_ORDER, BANNER_SQL, MAX_SLIDES, sendBannerImage } from '../services/banners.js';
 import { fileClaim } from '../services/claims.js';
+import { applyCoupon, publicCoupons } from '../services/coupons.js';
+import { addReview, productReviews } from '../services/reviews.js';
 import { confirmReceived, findOrder, reportProblem, submitSlip } from '../services/escrow.js';
 import { createOrder, publicOrder, withItems } from '../services/orders.js';
-import { PRODUCTS_SQL, toShopProduct } from '../services/products.js';
+import { PRODUCTS_SQL, toShopProduct, unitPrice } from '../services/products.js';
 import { shippingSettings } from '../services/settings.js';
 
 export function shopRouter(db, members) {
   const router = Router();
   const ordering = createRateLimiter(20, 10 * 60 * 1000); // กันสั่งป่วนจนสต็อกหมด
+  const coupons = createRateLimiter(40, 10 * 60 * 1000); // กันเดารหัสคูปอง
 
   router.get('/products', async (req, res) => {
     const products = await db.all(`${PRODUCTS_SQL} WHERE p.active ORDER BY p.category, p.price, p.id`);
@@ -27,6 +30,25 @@ export function shopRouter(db, members) {
       WHERE o.status <> 'cancelled' AND o.created_at > now() - interval '30 days'
       GROUP BY i.product_id ORDER BY SUM(i.qty) DESC, i.product_id LIMIT 4`);
     res.json({ banners, best: best.map((row) => row.id) });
+  });
+
+  router.get('/products/:id/reviews', async (req, res) => {
+    res.json(await productReviews(db, integer(req.params.id, ['รหัสสินค้า', 'product id'], 1)));
+  });
+
+  router.get('/coupons', async (req, res) => res.json(await publicCoupons(db)));
+
+  // ลองใช้คูปองกับตะกร้า ราคาคิดจากฐานข้อมูล
+  router.post('/coupons/check', async (req, res) => {
+    if (!coupons.hit(req.ip)) fail(429, 'ลองบ่อยเกินไป กรุณารอสักครู่', 'Too many attempts; please wait');
+    const items = Array.isArray(req.body.items) ? req.body.items.slice(0, 50) : [];
+    let subtotal = 0;
+    for (const item of items) {
+      const p = await db.get('SELECT price, sale_price FROM products WHERE id = $1 AND active',
+        [integer(item?.id, ['รหัสสินค้า', 'product id'], 1)]);
+      if (p) subtotal += unitPrice(p) * integer(item.qty, ['จำนวน', 'quantity'], 1, 99);
+    }
+    res.json(await applyCoupon(db, req.body.code, subtotal));
   });
 
   router.get('/shipping', async (req, res) => res.json(await shippingSettings(db)));
@@ -57,7 +79,7 @@ export function shopRouter(db, members) {
     res.json(await lookup(req.body));
   });
 
-  for (const [path, action] of [['slip', submitSlip], ['confirm', confirmReceived], ['problem', reportProblem], ['claim', fileClaim]]) {
+  for (const [path, action] of [['slip', submitSlip], ['confirm', confirmReceived], ['problem', reportProblem], ['claim', fileClaim], ['review', addReview]]) {
     router.post(`/track/${path}`, async (req, res) => {
       await action(db, req.body);
       res.json(await lookup(req.body));

@@ -8,6 +8,8 @@ import { api } from '../../lib/api.js';
 import Activity from './Activity.jsx';
 import Banners from './Banners.jsx';
 import Claims from './Claims.jsx';
+import Coupons from './Coupons.jsx';
+import Reviews from './Reviews.jsx';
 import Dashboard from './Dashboard.jsx';
 import Moves from './Moves.jsx';
 import Orders from './Orders.jsx';
@@ -20,7 +22,7 @@ import { MENU } from './menu.js';
 // กดการแจ้งเตือนแล้วไปหน้าที่ต้องจัดการ
 const eventPage = ({ kind }) => ({
   claim_new: '/admin/claims', low_stock: '/admin/products?filter=low', slip: '/admin/orders?status=slips',
-  problem: '/admin/orders?status=disputed', order_new: '/admin/orders',
+  problem: '/admin/orders?status=disputed', order_new: '/admin/orders', review_new: '/admin/reviews',
 }[kind] ?? '/admin/orders');
 
 const pageAt = (path) => MENU.flatMap((g) => g.pages).find((p) => p.path === path.replace(/\/$/, '')) ?? MENU[0].pages[0];
@@ -127,6 +129,8 @@ export default function Admin() {
               <Route path="promotions" element={<Banners handle={handle} toast={toast} />} />
               <Route path="orders" element={<Orders handle={handle} onChange={refresh} />} />
               <Route path="claims" element={<Claims handle={handle} />} />
+              <Route path="coupons" element={<Coupons handle={handle} toast={toast} />} />
+              <Route path="reviews" element={<Reviews handle={handle} />} />
               <Route path="service" element={<Service handle={handle} toast={toast} />} />
               <Route path="sales" element={<Reports handle={handle} />} />
               <Route path="count" element={<StockCount handle={handle} toast={toast} />} />

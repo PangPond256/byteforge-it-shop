@@ -196,3 +196,10 @@ label.dropzone:hover, label.dropzone.over { border-color: #ff8a1f; background: #
   .editor-foot .note:empty { display: none; }
   .grid2 { grid-template-columns: minmax(0, 1fr); }
 }
+.coupon-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; margin-bottom: 16px; }
+.coupon-form label { display: flex; flex-direction: column; gap: 4px; }
+.coupon-form label.check { flex-direction: row; align-items: center; gap: 8px; }
+.coupon-form input:not([type=checkbox]), .coupon-form select { width: 100%; min-width: 0; }
+.todo a.idle { opacity: .55; box-shadow: none; border: 1px solid #e2e6ef; }
+.todo a.idle b { color: #697289; }
+.coupon-form h3, .coupon-form small { grid-column: 1 / -1; margin: 0; }

@@ -14,6 +14,8 @@ export default function Products({ handle, toast }) {
   const [products, reload] = useData('/api/admin/products', handle);
   const [editing, setEditing] = useState(null); // 0 = เพิ่มใหม่, เลข = id ที่แก้
   const [adjusting, setAdjusting] = useState(null);
+  const [alert] = useData('/api/admin/stock-alert', handle);
+  const level = alert?.level ?? 5;
   const [q, setQ] = useState('');
   const [category, setCategory] = useState('');
   const [params, setParams] = useSearchParams();
@@ -21,7 +23,8 @@ export default function Products({ handle, toast }) {
 
   const FILTERS = [
     ['all', t('ทั้งหมด', 'All'), () => true],
-    ['low', t('ใกล้หมด', 'Low stock'), (p) => p.active && p.stock <= 5],
+    ['out', t('สินค้าหมด', 'Sold out'), (p) => p.active && !p.stock],
+    ['low', t('ใกล้หมด', 'Low stock'), (p) => p.active && p.stock > 0 && p.stock <= level],
     ['sale', t('ลดราคา', 'On sale'), (p) => p.sale_price != null],
     ['noimage', t('ไม่มีรูป', 'No photo'), (p) => !p.images.length],
     ['hidden', t('ปิดการขาย', 'Hidden'), (p) => !p.active],
@@ -57,7 +60,7 @@ export default function Products({ handle, toast }) {
             <td><b>{p.name}</b><br /><small className="muted">{p.sku}</small></td>
             <td>{t(CATEGORIES[p.category])}</td>
             <td>{p.sale_price == null ? baht(p.price) : <><b className="price">{baht(p.sale_price)}</b><br /><s className="muted">{baht(p.price)}</s></>}</td>
-            <td><span className={`tag ${p.stock === 0 ? 'cancelled' : p.stock <= 5 ? 'disputed' : 'paid'}`}>{p.stock}</span></td>
+            <td><span className={`tag ${p.stock === 0 ? 'cancelled' : p.stock <= level ? 'disputed' : 'paid'}`}>{p.stock}</span></td>
             <td>{p.active ? t('เปิดขาย', 'On sale') : t('ปิด', 'Hidden')}</td>
             <td className="actions">
               <button onClick={() => setEditing(p.id)}>{t('แก้ไข', 'Edit')}</button>

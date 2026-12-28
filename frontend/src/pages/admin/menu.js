@@ -11,7 +11,7 @@ export const MENU = [
   {
     title: ['สินค้าและคลัง', 'Products & stock'],
     pages: [
-      { path: '/admin/products', icon: '📦', name: ['สินค้าและสต็อก', 'Products & stock'], help: ['เพิ่มสินค้า แก้ราคา ใส่รูป และปรับจำนวนสต็อก', 'Add products, change prices and photos, adjust stock'], count: (s) => s?.lowStock.length },
+      { path: '/admin/products', icon: '📦', name: ['สินค้าและสต็อก', 'Products & stock'], help: ['เพิ่มสินค้า แก้ราคา ใส่รูป และปรับจำนวนสต็อก', 'Add products, change prices and photos, adjust stock'], count: (s) => s?.lowStock.filter((p) => !p.stock).length },
       { path: '/admin/count', icon: '📋', name: ['ตรวจนับคลัง', 'Stock count'], help: ['เทียบจำนวนที่คลังนับได้กับในระบบ', 'Compare the warehouse count with the system'] },
       { path: '/admin/moves', icon: '🕘', name: ['ประวัติสต็อก', 'Stock history'], help: ['ทุกครั้งที่สต็อกเพิ่มหรือลด พร้อมเหตุผล', 'Every stock change and its reason'] },
       { path: '/admin/activity', icon: '📝', name: ['บันทึกกิจกรรม', 'Activity log'], help: ['ใครทำอะไรเมื่อไร: เพิ่ม แก้ ลบสินค้า คำสั่งซื้อ และการเคลม', 'Who did what and when: products, orders and claims'] },
@@ -21,7 +21,9 @@ export const MENU = [
     title: ['ตั้งค่าร้าน', 'Shop'],
     pages: [
       { path: '/admin/promotions', icon: '📣', name: ['สไลด์โปรโมชัน', 'Promotion slides'], help: ['ภาพสไลด์บนหน้าแรก ส่วนราคาลดตั้งที่หน้าสินค้า', 'The home page slides. Discounts are set on the product.'] },
-      { path: '/admin/service', icon: '🚚', name: ['ค่าส่งและประกัน', 'Shipping & warranty'], help: ['ค่าจัดส่ง การรับที่ร้าน และระยะประกันทั้งหมวด', 'Delivery fee, store pickup and category warranty'] },
+      { path: '/admin/coupons', icon: '🎟️', name: ['ลดราคาและคูปอง', 'Sales & coupons'], help: ['ลดราคาทั้งหมวด และสร้างรหัสคูปองพร้อมยอดขั้นต่ำ จำนวนสิทธิ์ วันหมดอายุ', 'Discount whole categories and create coupon codes with a minimum spend, limit and expiry'] },
+      { path: '/admin/reviews', icon: '⭐', name: ['รีวิวสินค้า', 'Reviews'], help: ['รีวิวจากผู้ซื้อจริง ซ่อนข้อความที่ไม่เหมาะสมได้', 'Reviews from real buyers; hide anything inappropriate'] },
+      { path: '/admin/service', icon: '🚚', name: ['ค่าส่ง ประกัน สต็อก', 'Shipping, warranty, stock'], help: ['ค่าจัดส่ง การรับที่ร้าน ระยะประกันทั้งหมวด และเกณฑ์เตือนสต็อก', 'Delivery fee, store pickup, category warranty and the stock alert level'] },
       { path: '/admin/sales', icon: '📈', name: ['รายงานยอดขาย', 'Sales report'], help: ['รายได้ตามช่วงวันที่ ดาวน์โหลดเป็น CSV ได้', 'Revenue for a date range, downloadable as CSV'] },
     ],
   },

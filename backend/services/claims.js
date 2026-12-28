@@ -28,7 +28,7 @@ export function warrantyUntil(order, months) {
 // รายการสินค้าในคำสั่งซื้อ พร้อมประกันและการเคลมล่าสุด
 export async function itemsWithWarranty(db, orders, client) {
   const ids = orders.map((o) => o.id);
-  const items = await db.all(`SELECT i.id, i.order_id, i.name, i.price, i.qty,
+  const items = await db.all(`SELECT i.id, i.order_id, i.product_id, i.name, i.price, i.qty,
       COALESCE(i.warranty_months, p.warranty_months) AS warranty_months
     FROM order_items i JOIN products p ON p.id = i.product_id WHERE i.order_id = ANY($1) ORDER BY i.id`, [ids], client);
   const claims = await db.all(`SELECT DISTINCT ON (order_item_id) order_item_id, status, note, detail, created_at

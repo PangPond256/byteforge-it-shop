@@ -1,3 +1,5 @@
+import { stockAlertLevel } from '../../services/settings.js';
+
 export function dashboardRoutes(router, db) {
   router.get('/summary', async (req, res) => {
     const counts = await db.get(`SELECT
@@ -11,12 +13,13 @@ export function dashboardRoutes(router, db) {
       (SELECT COUNT(*) FROM orders WHERE status = 'disputed')::int AS disputed,
       (SELECT COUNT(*) FROM claims WHERE status NOT IN ('closed','rejected'))::int AS claims,
       (SELECT COUNT(*) FROM products WHERE active)::int AS products`);
+    const alertAt = await stockAlertLevel(db);
     const lowStock = await db.all(
-      'SELECT sku, name, stock FROM products WHERE active AND stock <= 5 ORDER BY stock');
+      'SELECT sku, name, stock FROM products WHERE active AND stock <= $1 ORDER BY stock, sku', [alertAt]);
     // ตรวจอัตโนมัติ: สต็อกต้องเท่ากับผลรวมประวัติการเคลื่อนไหว
     const mismatches = await db.all(`SELECT p.sku, p.name, p.stock, COALESCE(SUM(m.change),0)::int AS ledger
       FROM products p LEFT JOIN stock_moves m ON m.product_id = p.id
       GROUP BY p.id HAVING p.stock <> COALESCE(SUM(m.change),0)`);
-    res.json({ ...counts, lowStock, mismatches });
+    res.json({ ...counts, alertAt, lowStock, mismatches });
   });
 }

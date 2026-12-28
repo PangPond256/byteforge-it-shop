@@ -4,28 +4,30 @@ import { shippingFee } from '../../shared/shipping.js';
 import { fail } from '../lib/errors.js';
 import { integer, phoneNumber, productId, text } from '../lib/validate.js';
 import { itemsWithWarranty } from './claims.js';
+import { applyCoupon } from './coupons.js';
 import { logEvent } from './events.js';
 import { unitPrice } from './products.js';
-import { shippingSettings } from './settings.js';
+import { shippingSettings, stockAlertLevel } from './settings.js';
 import { moveStock } from './stock.js';
-
-const LOW_STOCK = 5;
 
 export async function withItems(db, orders) {
   const ids = orders.map((o) => o.id);
   const items = await itemsWithWarranty(db, orders);
   const slips = await db.all('SELECT order_id FROM payment_slips WHERE order_id = ANY($1)', [ids]);
+  const reviews = await db.all('SELECT order_id, product_id, rating FROM reviews WHERE order_id = ANY($1)', [ids]);
   return orders.map((o) => ({
     ...o,
-    items: items.filter((i) => i.order_id === o.id),
+    items: items.filter((i) => i.order_id === o.id).map((i) => ({
+      ...i, my_rating: reviews.find((r) => r.order_id === o.id && r.product_id === i.product_id)?.rating ?? null,
+    })),
     has_slip: slips.some((s) => s.order_id === o.id),
   }));
 }
 
 // ข้อมูลคำสั่งซื้อที่ส่งให้ลูกค้าได้ (ไม่มีชื่อ/ที่อยู่)
 export const publicOrder = ({ code, status, payment, total, created_at, problem, has_slip, items,
-  shipping_method, shipping_fee, tracking }) =>
-  ({ code, status, payment, total, created_at, problem, has_slip, items, shipping_method, shipping_fee, tracking });
+  shipping_method, shipping_fee, tracking, coupon, discount }) =>
+  ({ coupon, discount, code, status, payment, total, created_at, problem, has_slip, items, shipping_method, shipping_fee, tracking });
 
 function parseOrder(body) {
   const customer = text(body.customer, ['ชื่อ', 'name'], 100);
@@ -40,11 +42,11 @@ function parseOrder(body) {
     const id = productId(item?.id);
     wanted.set(id, (wanted.get(id) || 0) + integer(item.qty, ['จำนวน', 'quantity'], 1, 99));
   }
-  return { customer, phone, address, shipping, payment: body.payment, wanted };
+  return { customer, phone, address, shipping, payment: body.payment, wanted, coupon: String(body.coupon ?? '').trim() };
 }
 
 export async function createOrder(db, body, customerId = null) {
-  const { customer, phone, address, shipping, payment, wanted } = parseOrder(body);
+  const { customer, phone, address, shipping, payment, wanted, coupon } = parseOrder(body);
 
   return db.transaction(async (client) => {
     const lines = [];
@@ -60,19 +62,22 @@ export async function createOrder(db, body, customerId = null) {
     const settings = await shippingSettings(db, client);
     if (shipping === 'pickup' && !settings.pickup) fail(400, 'ร้านยังไม่เปิดให้รับสินค้าที่ร้าน', 'Store pickup is not available');
     const fee = shippingFee(settings, shipping, subtotal);
-    const total = subtotal + fee;
+    // ค่าส่งฟรีคิดจากยอดสินค้าก่อนหักคูปอง
+    const applied = coupon ? await applyCoupon(db, coupon, subtotal, client) : { code: '', discount: 0 };
+    const total = subtotal - applied.discount + fee;
     const code = 'BF' + crypto.randomBytes(5).toString('hex').toUpperCase();
     const order = await db.get(
-      `INSERT INTO orders (code,customer,phone,address,payment,total,customer_id,shipping_method,shipping_fee)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
-      [code, customer, phone, address, payment, total, customerId, shipping, fee], client);
+      `INSERT INTO orders (code,customer,phone,address,payment,total,customer_id,shipping_method,shipping_fee,coupon,discount)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+      [code, customer, phone, address, payment, total, customerId, shipping, fee, applied.code, applied.discount], client);
+    const alertAt = await stockAlertLevel(db, client);
     for (const l of lines) {
       await client.query(
         'INSERT INTO order_items (order_id,product_id,name,price,qty,warranty_months) VALUES ($1,$2,$3,$4,$5,$6)',
         [order.id, l.id, l.name, l.price, l.qty, l.warranty_months || null]);
       await moveStock(client, l.id, -l.qty, `ขาย ${code}`);
       // เตือนครั้งเดียวตอนสต็อกลงมาถึงเกณฑ์ใกล้หมด
-      if (l.stock > LOW_STOCK && l.stock - l.qty <= LOW_STOCK) {
+      if (l.stock > alertAt && l.stock - l.qty <= alertAt) {
         await logEvent(client, { kind: 'low_stock', actor: 'system', ref: l.sku, detail: `${l.name} · ${l.stock - l.qty}`, to: 'admin' });
       }
     }

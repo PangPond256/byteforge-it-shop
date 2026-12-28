@@ -19,3 +19,18 @@ export async function saveShipping(db, body) {
     ON CONFLICT (key) DO UPDATE SET value = $1`, [value]);
   return value;
 }
+
+// เตือน "ใกล้หมด" เมื่อสต็อกเหลือไม่เกินค่านี้ (0 = เตือนเฉพาะของหมด)
+export const DEFAULT_STOCK_ALERT = 5;
+
+export async function stockAlertLevel(db, client) {
+  const row = await db.get("SELECT value FROM settings WHERE key = 'stock_alert'", [], client);
+  return row?.value.level ?? DEFAULT_STOCK_ALERT;
+}
+
+export async function saveStockAlert(db, body) {
+  const level = integer(body.level, ['เกณฑ์สต็อก', 'stock level'], 0, 100);
+  await db.pool.query(`INSERT INTO settings VALUES ('stock_alert', $1)
+    ON CONFLICT (key) DO UPDATE SET value = $1`, [{ level }]);
+  return { level };
+}

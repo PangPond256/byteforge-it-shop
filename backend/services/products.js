@@ -15,7 +15,9 @@ export const toShopProduct = ({ sale_price, ...p }) =>
 // สินค้าพร้อมรหัสรูป
 export const PRODUCTS_SQL = `SELECT p.*, ARRAY(SELECT i.id FROM product_images i WHERE i.product_id = p.id ORDER BY i.id) AS images,
   (SELECT json_object_agg(i.id, json_build_object('by', i.credit, 'url', i.source))
-    FROM product_images i WHERE i.product_id = p.id AND i.source <> '') AS credits
+    FROM product_images i WHERE i.product_id = p.id AND i.source <> '') AS credits,
+  (SELECT round(avg(r.rating), 1)::float FROM reviews r WHERE r.product_id = p.id AND NOT r.hidden) AS rating,
+  (SELECT COUNT(*)::int FROM reviews r WHERE r.product_id = p.id AND NOT r.hidden) AS reviews
   FROM products p`;
 
 function specList(value) {
@@ -133,5 +135,21 @@ export async function addImage(db, productId, base64) {
     if (n >= MAX_IMAGES) fail(409, 'ใส่ได้ไม่เกิน 6 รูปต่อสินค้า', 'At most 6 images per product');
     await client.query('INSERT INTO product_images (product_id, mime, data) VALUES ($1,$2,$3)', [productId, mime, data]);
     await logImage(db, client, productId, 'image_added');
+  });
+}
+
+// โปรโมชันร้าน: ลดราคาทั้งหมวดหรือทั้งร้านเป็น % (0 = ยกเลิกส่วนลด) ราคาลดปัดลงเป็นหลักสิบ
+export async function setBulkSale(db, body) {
+  const category = body.category === 'all' ? null : body.category;
+  if (category !== null && !Object.hasOwn(CATEGORIES, category)) fail(400, 'หมวดหมู่ไม่ถูกต้อง', 'Invalid category');
+  const percent = integer(body.percent, ['เปอร์เซ็นต์ส่วนลด', 'discount percent'], 0, 90);
+  return db.transaction(async (client) => {
+    const r = await client.query(percent
+      ? `UPDATE products SET sale_price = (price * (100 - $2::int) / 1000) * 10
+          WHERE ($1::text IS NULL OR category = $1) AND (price * (100 - $2::int) / 1000) * 10 BETWEEN 1 AND price - 1`
+      : 'UPDATE products SET sale_price = NULL WHERE ($1::text IS NULL OR category = $1) AND sale_price IS NOT NULL',
+    percent ? [category, percent] : [category]);
+    await logEvent(client, { kind: 'sale', actor: 'admin', ref: category ?? 'all', detail: `${percent ? `-${percent}%` : 'off'} · ${r.rowCount}` });
+    return { updated: r.rowCount };
   });
 }

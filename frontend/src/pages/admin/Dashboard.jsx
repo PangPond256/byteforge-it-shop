@@ -6,14 +6,15 @@ import { baht } from '../../lib/format.js';
 export default function Dashboard({ summary: s }) {
   const { t } = useLang();
   if (!s) return null;
-  // [จำนวน, ชื่องาน, ปุ่ม, ลิงก์]
+  const soldOut = s.lowStock.filter((p) => !p.stock).length;
+  // [จำนวน, ชื่องาน, ปุ่ม, ลิงก์] แสดงครบทุกงาน งานที่ไม่ค้างเป็นสีจาง
   const todo = [
     [s.slips, t('สลิปรอตรวจ', 'Slips to check'), t('ตรวจสลิป', 'Check slips'), '/admin/orders?status=slips'],
     [s.toShip, t('คำสั่งซื้อรอจัดส่ง', 'Orders to ship'), t('ไปจัดส่ง', 'Ship them'), '/admin/orders?status=ship'],
     [s.disputed, t('ลูกค้าแจ้งปัญหา', 'Problem reports'), t('ดูปัญหา', 'Review'), '/admin/orders?status=disputed'],
     [s.claims, t('เรื่องเคลมที่ยังเปิด', 'Open claims'), t('จัดการเคลม', 'Handle claims'), '/admin/claims'],
-    [s.lowStock.length, t('สินค้าใกล้หมด (≤ 5)', 'Low stock (≤ 5)'), t('เติมสต็อก', 'Restock'), '/admin/products?filter=low'],
-  ].filter(([n]) => n > 0);
+    [soldOut, t('สินค้าหมด ขายไม่ได้', 'Sold out'), t('เติมสต็อก', 'Restock'), '/admin/products?filter=out'],
+  ];
   const stats = [
     [t('ยอดขาย (รับเป็นรายได้แล้ว)', 'Sales (released)'), baht(s.sales)],
     [t('เงินพักไว้ให้ลูกค้า', 'Money on hold'), baht(s.held)],
@@ -23,15 +24,13 @@ export default function Dashboard({ summary: s }) {
   return (
     <>
       <h3>{t('ต้องทำ', 'To do')}</h3>
-      {todo.length ? (
-        <div className="todo">
-          {todo.map(([n, name, action, to]) => (
-            <Link key={to} to={to} className="panel">
-              <b>{n}</b><span>{name}</span><em>{action} →</em>
-            </Link>
-          ))}
-        </div>
-      ) : <p className="success">✓ {t('ไม่มีงานค้าง', 'Nothing waiting')}</p>}
+      <div className="todo">
+        {todo.map(([n, name, action, to]) => (
+          <Link key={to} to={to} className={n ? 'panel' : 'panel idle'}>
+            <b>{n}</b><span>{name}</span><em>{n ? `${action} →` : t('✓ ไม่มีงานค้าง', '✓ Nothing waiting')}</em>
+          </Link>
+        ))}
+      </div>
 
       <h3>{t('ตัวเลขร้าน', 'Shop numbers')}</h3>
       <div className="stats">
@@ -46,10 +45,13 @@ export default function Dashboard({ summary: s }) {
       )}
       {s.lowStock.length > 0 && (
         <>
-          <h3>{t('สินค้าใกล้หมด', 'Low stock')}</h3>
+          <div className="section-head">
+            <h3>{t(`ควรสั่งเติม (เหลือไม่เกิน ${s.alertAt})`, `Restock soon (${s.alertAt} or fewer)`)} · {s.lowStock.length}</h3>
+            <Link to="/admin/service">{t('เปลี่ยนเกณฑ์', 'Change level')}</Link>
+          </div>
           <Table heads={['SKU', t('สินค้า', 'Product'), t('คงเหลือ', 'Left')]}>
             {s.lowStock.map((p) => (
-              <tr key={p.sku}><td>{p.sku}</td><td>{p.name}</td><td>{p.stock}</td></tr>
+              <tr key={p.sku}><td>{p.sku}</td><td>{p.name}</td><td><span className={`tag ${p.stock ? 'disputed' : 'cancelled'}`}>{p.stock || t('หมด', 'Sold out')}</span></td></tr>
             ))}
           </Table>
         </>

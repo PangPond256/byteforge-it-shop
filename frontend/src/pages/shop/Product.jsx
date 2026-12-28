@@ -1,4 +1,7 @@
 import GameCheck from '../../components/GameCheck.jsx';
+import { Heart } from '../../components/Heart.jsx';
+import { Rating } from '../../components/Rating.jsx';
+import Reviews from '../../components/Reviews.jsx';
 import { notebookPower } from '../../../../shared/performance.js';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -71,6 +74,7 @@ function Detail({ id, products, add, compare, askAI }) {
         <div>
           <small className="muted">{p.brand} · {p.sku}</small>
           <h2>{p.name}</h2>
+          <Rating value={p.rating} count={p.reviews} />
           <Stock stock={p.stock} />
           <Price product={p} big />
           {PART_HELP[p.category] && <p className="hint">{t(PART_HELP[p.category])}</p>}
@@ -89,6 +93,7 @@ function Detail({ id, products, add, compare, askAI }) {
             <button className="secondary" aria-pressed={compare.has(p.id)} onClick={() => compare.toggle(p)}>
               {compare.has(p.id) ? t('✓ เลือกเปรียบเทียบแล้ว', '✓ In compare list') : t('⇄ เปรียบเทียบ', '⇄ Compare')}
             </button>
+            <Heart product={p} label />
             <button className="secondary" onClick={() => askAI(t(`ช่วยอธิบาย ${p.name} (${p.sku}) ว่าเหมาะกับใคร`, `Who is the ${p.name} (${p.sku}) good for?`))}>
               {t('💬 ถาม AI เกี่ยวกับรุ่นนี้', '💬 Ask AI about this')}
             </button>
@@ -119,6 +124,8 @@ function Detail({ id, products, add, compare, askAI }) {
       )}
 
       {p.category === 'notebook' && <GameCheck power={notebookPower(p)} />}
+
+      <Reviews productId={p.id} rating={p.rating} count={p.reviews} />
 
       {matching.map((group) => (
         <section key={group.category}>

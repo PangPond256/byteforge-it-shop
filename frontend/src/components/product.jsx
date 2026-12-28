@@ -3,6 +3,8 @@ import { baht } from '../lib/format.js';
 import { useLang } from '../i18n.jsx';
 import { CATEGORIES } from '../../../shared/catalog.js';
 import CategoryIcon from './CategoryIcon.jsx';
+import { Heart } from './Heart.jsx';
+import { Rating } from './Rating.jsx';
 
 export function Stock({ stock }) {
   const { t } = useLang();
@@ -35,8 +37,10 @@ export function ProductCard({ product: p, add, compare }) {
         <Thumb product={p} />
         {p.list_price && <span className="ribbon">-{Math.round(100 - (p.price * 100) / p.list_price)}%</span>}
       </Link>
+      <Heart product={p} />
       <small className="muted">{p.brand} · {p.sku}</small>
       <h3><Link to={`/product/${p.id}`}>{p.name}</Link></h3>
+      <Rating value={p.rating} count={p.reviews} />
       <Stock stock={p.stock} />
       <Price product={p} />
       <button disabled={!p.stock} onClick={() => add([p.id])}>{t('หยิบใส่ตะกร้า', 'Add to cart')}</button>

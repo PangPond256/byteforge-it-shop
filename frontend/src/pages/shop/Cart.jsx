@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import CouponBox from '../../components/CouponBox.jsx';
 import { Thumb } from '../../components/product.jsx';
 import { useShipping } from '../../hooks/useShipping.js';
 import { useLang } from '../../i18n.jsx';
@@ -15,8 +16,10 @@ export default function Cart({ rows, setQty, toast, reload, done, me }) {
   const [payment, setPayment] = useState('transfer');
   const [method, setMethod] = useState('delivery');
   const shipping = useShipping();
+  const [coupon, setCoupon] = useState(null); // { code, discount } ที่เซิร์ฟเวอร์ตรวจแล้ว
   const subtotal = rows.reduce((s, r) => s + r.price * r.qty, 0);
   const fee = shipping ? shippingFee(shipping, method, subtotal) : 0;
+  const discount = coupon?.discount ?? 0;
 
   async function submit(e) {
     e.preventDefault();
@@ -24,7 +27,7 @@ export default function Cart({ rows, setQty, toast, reload, done, me }) {
     setBusy(true);
     try {
       const order = await api('/api/orders',
-        { ...form, shipping: method, items: rows.map(({ id, qty }) => ({ id, qty })) });
+        { ...form, shipping: method, coupon: coupon?.code, items: rows.map(({ id, qty }) => ({ id, qty })) });
       done({ ...order, phone: form.phone });
       navigate('/track');
     } catch (err) {
@@ -51,10 +54,12 @@ export default function Cart({ rows, setQty, toast, reload, done, me }) {
           <button className="secondary" onClick={() => setQty(r.id, 0)}>{t('ลบ', 'Remove')}</button>
         </div>
       ))}
+      <CouponBox rows={rows} subtotal={subtotal} applied={coupon} setApplied={setCoupon} />
       <div className="summary">
         <div><span>{t('ค่าสินค้า', 'Subtotal')}</span><span>{baht(subtotal)}</span></div>
+        {discount > 0 && <div className="discount"><span>{t('ส่วนลดคูปอง', 'Coupon')} {coupon.code}</span><span>−{baht(discount)}</span></div>}
         <div><span>{t('ค่าจัดส่ง', 'Shipping')}</span><span>{fee ? baht(fee) : t('ฟรี', 'Free')}</span></div>
-        <div className="total"><span>{t('รวมทั้งหมด', 'Grand total')}</span><b>{baht(subtotal + fee)}</b></div>
+        <div className="total"><span>{t('รวมทั้งหมด', 'Grand total')}</span><b>{baht(subtotal - discount + fee)}</b></div>
         {fee > 0 && shipping.freeOver > 0 && <small className="muted">{t(`ซื้อเพิ่มอีก ${baht(shipping.freeOver - subtotal)} ส่งฟรี`, `Add ${baht(shipping.freeOver - subtotal)} more for free delivery`)}</small>}
       </div>
       <form className="form" onSubmit={submit} key={me?.phone ?? 'guest'}>

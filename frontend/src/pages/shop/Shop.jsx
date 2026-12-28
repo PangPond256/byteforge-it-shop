@@ -4,8 +4,9 @@ import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-ro
 import Bell from '../../components/Bell.jsx';
 import Chat from '../../components/chat/Chat.jsx';
 import Footer from '../../components/Footer.jsx';
+import HeaderSearch from '../../components/HeaderSearch.jsx';
 import Sidebar from '../../components/Sidebar.jsx';
-import { CartIcon, SearchIcon, UserIcon } from '../../components/icons.jsx';
+import { CartIcon, UserIcon } from '../../components/icons.jsx';
 import { useCompare } from '../../hooks/useCompare.js';
 import { useCart } from '../../hooks/useCart.js';
 import { useToast } from '../../hooks/useToast.jsx';
@@ -19,6 +20,8 @@ import Compare, { CompareBar } from './Compare.jsx';
 import Home from './Home.jsx';
 import Product from './Product.jsx';
 import Track from './Track.jsx';
+import Wishlist from './Wishlist.jsx';
+import { WishlistContext, useWishlist } from '../../hooks/useWishlist.js';
 
 export default function Shop() {
   const { t } = useLang();
@@ -31,6 +34,7 @@ export default function Shop() {
   const [draft, setDraft] = useState('');
   const cart = useCart(products, toast);
   const compare = useCompare(products, toast);
+  const wishlist = useWishlist(toast);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]); // เปลี่ยนหน้าแล้วเริ่มจากบนสุด
@@ -48,12 +52,6 @@ export default function Shop() {
     setDraft(question);
     setChatOpen(true);
   };
-  const search = (e) => {
-    e.preventDefault();
-    const q = new FormData(e.target).get('q').trim();
-    navigate(q ? `/products?q=${encodeURIComponent(q)}` : '/products');
-    e.target.reset();
-  };
   const ordered = (order) => {
     cart.clear();
     setLastOrder(order);
@@ -61,14 +59,11 @@ export default function Shop() {
   };
 
   return (
-    <>
+    <WishlistContext.Provider value={wishlist}>
       <header className="shop-header">
         <Link className="logo" to="/">Byte<b>Forge</b></Link>
-        <form className="search" role="search" onSubmit={search}>
-          <input type="search" name="q" aria-label={t('ค้นหาสินค้า', 'Search products')}
-            placeholder={t('ค้นหาสินค้า แบรนด์ หรือ SKU', 'Search products, brands or SKU')} />
-          <button aria-label={t('ค้นหา', 'Search')}><SearchIcon /></button>
-        </form>
+        {/* หน้าสินค้ามีช่องค้นหาของตัวเอง จึงไม่แสดงซ้ำ */}
+        {pathname !== '/products' && <HeaderSearch products={products ?? []} />}
         <div className="actions">
           <NavLink to="/account" className="icon-link" title={me ? me.name : t('เข้าสู่ระบบ / สมัครสมาชิก', 'Sign in / sign up')}>
             <UserIcon /><small>{me ? me.name.split(' ')[0] : t('สมาชิก', 'Sign in')}</small>
@@ -85,6 +80,7 @@ export default function Shop() {
           <NavLink to="/products">{t('สินค้า', 'Products')}</NavLink>
           <NavLink to="/build">{t('จัดสเปคคอม', 'PC builder')}</NavLink>
           <NavLink to="/track">{t('คำสั่งซื้อและประกัน', 'Orders & warranty')}</NavLink>
+          <NavLink to="/wishlist">♥ {t('โปรด', 'Saved')}{wishlist.count > 0 && ` (${wishlist.count})`}</NavLink>
         </nav>
       </header>
       <div className={browsing && products ? 'shell with-side' : pathname === '/' ? 'shell home' : 'shell'}>
@@ -94,6 +90,7 @@ export default function Shop() {
           <Routes>
             <Route index element={<Home products={products} add={cart.add} compare={compare} openChat={() => setChatOpen(true)} setBuild={setBuild} />} />
             <Route path="products" element={<Catalog products={products} add={cart.add} compare={compare} />} />
+            <Route path="wishlist" element={<Wishlist products={products} add={cart.add} compare={compare} />} />
             <Route path="compare" element={<Compare compare={compare} add={cart.add} />} />
             <Route path="account" element={<Account me={me} setMe={setMe} toast={toast} />} />
             <Route path="product/:id" element={<Product products={products} add={cart.add} compare={compare} askAI={askAI} />} />
@@ -117,6 +114,6 @@ export default function Shop() {
           t('แรมในร้านมีแบบไหนบ้าง', 'What RAM do you sell?'),
         ]} />
       {toastView}
-    </>
+    </WishlistContext.Provider>
   );
 }

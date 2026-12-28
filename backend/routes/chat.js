@@ -11,6 +11,7 @@ import { readCookie, setCookie } from '../lib/cookies.js';
 import { fail, langOf } from '../lib/errors.js';
 import { createRateLimiter } from '../lib/rateLimit.js';
 import { text } from '../lib/validate.js';
+import { publicCoupons } from '../services/coupons.js';
 import { toShopProduct } from '../services/products.js';
 import { shippingSettings } from '../services/settings.js';
 
@@ -23,7 +24,7 @@ const shopProducts = async (db) =>
 export const shopContext = (db) => async (history, message, lang) => {
   const products = await shopProducts(db);
   const said = [...history.filter((m) => m.role === 'user').map((m) => m.content), message];
-  return customerContext(products, said, lang, await shippingSettings(db));
+  return customerContext(products, said, lang, await shippingSettings(db), await publicCoupons(db));
 };
 
 // คำสั่ง "ใส่ตะกร้า": โค้ดเลือกสินค้าและตอบเอง ไม่ให้โมเดลเดา

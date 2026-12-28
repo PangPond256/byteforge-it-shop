@@ -1,5 +1,6 @@
 // สร้างคำสั่งระบบ (system prompt) ให้โมเดลจากข้อมูลจริงในร้าน
 import { CATEGORIES } from '../../shared/catalog.js';
+import { couponLabel } from '../../shared/coupon.js';
 import { GAMES, checkGame } from '../../shared/games.js';
 import { notebookPower } from '../../shared/performance.js';
 import { BUILD_SLOTS, recommend } from '../../shared/pcBuilder.js';
@@ -27,6 +28,7 @@ const summaryLine = (p, lang) =>
   `${p.price} ${lang === 'en' ? 'baht' : 'บาท'} | ${stockText(p.stock, lang)}` +
   (bestFor(p, lang) ? ` | ${lang === 'en' ? 'best for' : 'เหมาะกับ'}: ${bestFor(p, lang)}` : '') +
   (p.list_price ? ` | ${lang === 'en' ? 'ON SALE, normal price' : 'ราคาโปรโมชัน ปกติ'} ${p.list_price}` : '') +
+  (p.reviews ? ` | ${lang === 'en' ? 'buyer rating' : 'คะแนนจากผู้ซื้อ'} ${p.rating}/5 (${p.reviews})` : '') +
   (p.warranty_months ? ` | ${lang === 'en' ? 'warranty (months)' : 'ประกัน (เดือน)'} ${p.warranty_months}` : '');
 
 function detailBlock(p, lang) {
@@ -90,7 +92,7 @@ function shippingText({ fee, freeOver, pickup, pickupAddress }) {
   return pickup ? `${delivery} Store pickup is free at: ${pickupAddress}` : `${delivery} There is no store pickup.`;
 }
 
-export function customerContext(products, userMessages, lang, shipping = DEFAULT_SHIPPING) {
+export function customerContext(products, userMessages, lang, shipping = DEFAULT_SHIPPING, coupons = []) {
   const latest = userMessages.at(-1);
   const build = computedBuild(products, latest, lang);
   const cards = build?.parts ?? matchProducts(latest, products);
@@ -106,7 +108,8 @@ for example "add <product name> to cart".
 Never say that you added anything to the cart or that an order was made.
 Payment: cash on delivery, or bank transfer that the shop holds until the customer confirms receipt
 (the customer uploads the slip on the order tracking page and can report a problem there).
-The only promotions are products marked ON SALE below.
+The only promotions are products marked ON SALE below and these coupons (typed in the cart):
+${coupons.map((x) => `- ${x.code}: ${couponLabel(x, lang)}${x.expires_on ? `, ${lang === 'en' ? 'until' : 'ถึง'} ${x.expires_on}` : ''}`).join('\n') || '- no coupons right now'}
 ${shippingText(shipping)}
 When asked about delivery, repeat every part of the delivery sentences above: fee, free-delivery amount and pickup.
 Warranty starts on the shipping date. To check it or file a claim, the customer opens the order tracking page
@@ -125,7 +128,7 @@ export function adminContext(data, lang) {
 You are talking to the shop administrator. You can only read data; you cannot change anything.
 "reserved" means ordered but not yet shipped. All totals below were calculated by the system; do not recalculate them.
 
-LOW STOCK (5 or fewer). This is the complete list; no other product is low:
+LOW STOCK (${data.stock_alert_level} or fewer). This is the complete list; no other product is low:
 ${data.low_stock.map((p) => `- ${p.name} (${p.sku}): ${p.stock}`).join('\n') || '- none'}
 
 Shop data:

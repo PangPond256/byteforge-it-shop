@@ -5,6 +5,7 @@ import ProductRow from '../../components/ProductRow.jsx';
 import { useFilters } from '../../hooks/useFilters.js';
 import { useLang } from '../../i18n.jsx';
 import { baht } from '../../lib/format.js';
+import { matchesQuery } from '../../lib/search.js';
 import { CATEGORIES } from '../../../../shared/catalog.js';
 
 export default function Catalog({ products, add, compare }) {
@@ -26,7 +27,7 @@ export default function Catalog({ products, add, compare }) {
     (!min || p.price >= Number(min)) &&
     (!max || p.price <= Number(max)) &&
     (!inStock || p.stock > 0) &&
-    `${p.name} ${p.brand} ${p.sku}`.toLowerCase().includes(q.trim().toLowerCase()));
+    matchesQuery(p, q));
   if (sort) list.sort((a, b) => (sort === 'asc' ? a.price - b.price : b.price - a.price));
 
   // ป้ายตัวกรองที่เลือกอยู่ กดเพื่อเอาออก

@@ -85,6 +85,7 @@ export default function Orders({ handle, onChange }) {
           <td>
             {baht(o.total)}<br />
             {o.shipping_fee > 0 && <><small className="muted">{t('รวมค่าส่ง', 'incl. shipping')} {baht(o.shipping_fee)}</small><br /></>}
+            {o.discount > 0 && <><small className="muted">{t('คูปอง', 'Coupon')} {o.coupon} −{baht(o.discount)}</small><br /></>}
             <small>{t(PAYMENTS[o.payment])}</small>
             {o.has_slip && <><br /><a href={`/api/admin/orders/${o.id}/slip`} target="_blank" rel="noreferrer">{t('ดูสลิป', 'View slip')}</a></>}
           </td>

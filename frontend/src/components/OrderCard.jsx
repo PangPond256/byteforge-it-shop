@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useLang } from '../i18n.jsx';
 import ClaimForm from './ClaimForm.jsx';
 import MockQr from './MockQr.jsx';
+import ReviewForm from './ReviewForm.jsx';
 import { api } from '../lib/api.js';
 import { baht, time } from '../lib/format.js';
 import { readBase64 } from '../lib/productForm.js';
@@ -98,8 +99,10 @@ export default function OrderCard({ order: initial, phone }) {
             <span>{i.name} × {i.qty}</span><b>{baht(i.price * i.qty)}</b>
           </div>
           <Warranty item={i} send={send} />
+          {order.status === 'completed' && <ReviewForm item={i} send={send} />}
         </div>
       ))}
+      {order.discount > 0 && <p className="discount">{t('ส่วนลดคูปอง', 'Coupon')} {order.coupon}: −{baht(order.discount)}</p>}
       <p>
         {order.shipping_method === 'pickup' ? t('รับที่ร้าน', 'Store pickup') : t('ค่าจัดส่ง', 'Shipping')}: {order.shipping_fee ? baht(order.shipping_fee) : t('ฟรี', 'Free')}
         {order.tracking && <><br />{t('เลขพัสดุ', 'Tracking number')}: <b>{order.tracking}</b></>}

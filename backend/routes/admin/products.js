@@ -1,10 +1,12 @@
 import { integer, productId } from '../../lib/validate.js';
-import { PRODUCTS_SQL, addImage, createProduct, deleteProduct, removeImage, updateProduct } from '../../services/products.js';
+import { PRODUCTS_SQL, addImage, createProduct, deleteProduct, removeImage, setBulkSale, updateProduct } from '../../services/products.js';
 
 export function productRoutes(router, db) {
   router.get('/products', async (req, res) => {
     res.json(await db.all(`${PRODUCTS_SQL} ORDER BY p.category, p.name`));
   });
+
+  router.post('/sale', async (req, res) => res.json(await setBulkSale(db, req.body)));
 
   router.post('/products', async (req, res) => {
     res.json(await createProduct(db, req.body));
