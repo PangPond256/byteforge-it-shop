@@ -128,7 +128,7 @@ The only promotions are products marked ON SALE below and these coupons (typed i
 ${coupons.map((x) => `- ${x.code}: ${couponLabel(x, lang)}${x.expires_on ? `, ${lang === 'en' ? 'until' : 'ถึง'} ${x.expires_on}` : ''}`).join('\n') || '- no coupons right now'}
 ${shippingText(shipping)}
 When asked about delivery, repeat every part of the delivery sentences above: fee, free-delivery amount and pickup.
-Warranty starts on the shipping date. To check it or file a claim, the customer opens the order tracking page
+Warranty starts on the shipping date. To check it or file a claim, the customer opens the warranty claim page
 with the order number and phone number after the order is completed.
 
 ALL products in the shop (${products.length}):

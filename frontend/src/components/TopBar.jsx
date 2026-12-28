@@ -21,7 +21,8 @@ export default function TopBar() {
           {shipping.pickup && t(' · รับที่ร้านได้', ' · store pickup available')}</span>
       )}
       <span className="extra">🔒 {t('โอนแล้วร้านพักเงินไว้จนคุณยืนยันรับของ', 'Transfers are held until you confirm receipt')}</span>
-      <Link to="/track">{t('เช็กคำสั่งซื้อ / แจ้งเคลม', 'Track / warranty claim')} →</Link>
+      <Link to="/track">📦 {t('ติดตามคำสั่งซื้อ', 'Track order')}</Link>
+      <Link to="/claim">🛡 {t('แจ้งเคลม', 'Warranty claim')}</Link>
     </div>
   );
 }

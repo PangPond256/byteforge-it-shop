@@ -23,7 +23,7 @@ export default function Footer() {
       <nav aria-label={t('บริการลูกค้า', 'Customer service')}>
         <b>{t('บริการลูกค้า', 'Customer service')}</b>
         <Link to="/track">{t('เช็กคำสั่งซื้อ', 'Track an order')}</Link>
-        <Link to="/track">{t('แจ้งเคลมประกัน', 'Warranty claims')}</Link>
+        <Link to="/claim">{t('แจ้งเคลมประกัน', 'Warranty claims')}</Link>
         <Link to="/account">{t('บัญชีสมาชิก', 'My account')}</Link>
         <Link to="/about">{t('เกี่ยวกับร้านและติดต่อ', 'About & contact')}</Link>
       </nav>

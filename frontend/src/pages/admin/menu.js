@@ -5,7 +5,7 @@ export const MENU = [
     pages: [
       { path: '/admin', icon: '🏠', name: ['ภาพรวม', 'Overview'], help: ['งานที่ต้องทำวันนี้และตัวเลขสำคัญของร้าน', 'What needs doing today and the key numbers'] },
       { path: '/admin/orders', icon: '🧾', name: ['คำสั่งซื้อ', 'Orders'], help: ['ตรวจสลิป จัดส่ง และปิดคำสั่งซื้อ กดปุ่ม "เปลี่ยนเป็น" เพื่อไปขั้นถัดไป', 'Check slips, ship and close orders. The "Change to" buttons move an order to its next step.'], count: (s) => s && s.slips + s.toShip + s.disputed },
-      { path: '/admin/claims', icon: '🛠', name: ['เคลมประกัน', 'Claims'], help: ['อัปเดตสถานะและพิมพ์ข้อความถึงลูกค้า ลูกค้าเห็นในหน้าเช็กคำสั่งซื้อ', 'Update status and leave a note; the customer sees it on the order tracking page'], count: (s) => s?.claims },
+      { path: '/admin/claims', icon: '🛠', name: ['เคลมประกัน', 'Claims'], help: ['อัปเดตสถานะและพิมพ์ข้อความถึงลูกค้า ลูกค้าเห็นในหน้าแจ้งเคลม', 'Update status and leave a note; the customer sees it on the warranty claim page'], count: (s) => s?.claims },
       { path: '/admin/members', icon: '👤', name: ['สมาชิก', 'Members'], help: ['ดูบัญชีลูกค้า และออกรหัสผ่านชั่วคราวให้คนที่ลืมรหัส', 'Customer accounts, and temporary passwords for people who forgot theirs'], count: (s) => s?.resets },
     ],
   },

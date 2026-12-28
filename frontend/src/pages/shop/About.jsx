@@ -41,7 +41,7 @@ export default function About() {
     warranty: ['🛠', t('ประกันและเคลม', 'Warranty'), (
       <>
         <p>{t('ระยะประกันระบุในหน้าสินค้าแต่ละรุ่น แจ้งเคลมพร้อมแนบรูปได้ออนไลน์', 'Each product page shows its warranty. File a claim online with photos.')}</p>
-        <p><Link to="/track">{t('เช็กคำสั่งซื้อ / แจ้งเคลม', 'Track an order / claim')} →</Link></p>
+        <p><Link to="/claim">{t('แจ้งเคลมประกัน', 'File a warranty claim')} →</Link></p>
       </>
     )],
   };

@@ -18,6 +18,7 @@ import Account, { SignIn } from './Account.jsx';
 import Articles, { Article } from './Articles.jsx';
 import Builder from './Builder.jsx';
 import Cart from './Cart.jsx';
+import Claim from './Claim.jsx';
 import Catalog from './Catalog.jsx';
 import Compare, { CompareBar } from './Compare.jsx';
 import Home from './Home.jsx';
@@ -91,7 +92,7 @@ export default function Shop() {
           <NavLink to="/account" className="icon-link in-tabbar" onClick={openSignIn} title={me ? me.name || me.username : t('เข้าสู่ระบบ / สมัครสมาชิก', 'Sign in / sign up')}>
             <UserIcon /><small>{me ? (me.name.split(' ')[0] || me.username) : t('สมาชิก', 'Sign in')}</small>
           </NavLink>
-          {me && !me.mustChange && <Bell key={me.username || me.phone} url="/api/account/notifications" link={() => '/track'} />}
+          {me && !me.mustChange && <Bell key={me.username || me.phone} url="/api/account/notifications" link={(n) => (n.kind === 'claim_status' ? '/claim' : '/track')} />}
           <NavLink to="/cart" className="icon-link in-tabbar" title={t('ตะกร้าสินค้า', 'Cart')}>
             <CartIcon /><small>{t('ตะกร้า', 'Cart')}</small>
             {cart.count > 0 && <span className="badge">{cart.count}</span>}
@@ -131,6 +132,7 @@ export default function Shop() {
             <Route path="cart" element={
               <Cart rows={cart.rows} setQty={cart.setQty} toast={toast} reload={reload} done={ordered} me={me} />} />
             <Route path="track" element={<Track lastOrder={lastOrder} me={me} setMe={setMe} />} />
+            <Route path="claim" element={<Claim me={me} setMe={setMe} />} />
             <Route path="*" element={<><p>{t('ไม่พบหน้าที่ต้องการ', 'Page not found')}</p><p><Link className="cta" to="/">{t('กลับหน้าแรก', 'Back to home')}</Link></p></>} />
           </Routes>
         )}

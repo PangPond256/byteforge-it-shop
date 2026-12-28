@@ -1,11 +1,10 @@
 // ประวัติคำสั่งซื้อของสมาชิก สถานะอัปเดตเองโดยไม่ต้องกรอกเลขคำสั่งซื้อ
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import OrderCard from './OrderCard.jsx';
 import { useLang } from '../i18n.jsx';
 import { api } from '../lib/api.js';
 
-export default function MyOrders({ setMe }) {
+export default function MyOrders({ setMe, Card, filter, empty }) {
   const { t } = useLang();
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState('');
@@ -26,5 +25,7 @@ export default function MyOrders({ setMe }) {
   if (!orders.length) {
     return <p className="muted">{t('ยังไม่มีคำสั่งซื้อ', 'No orders yet')} <Link to="/products">{t('เลือกซื้อสินค้า', 'Browse products')}</Link></p>;
   }
-  return orders.map((o) => <OrderCard key={o.code} order={o} phone={o.phone} />);
+  const shown = filter ? orders.filter(filter) : orders;
+  if (!shown.length) return <p className="muted">{empty}</p>;
+  return shown.map((o) => <Card key={o.code} order={o} phone={o.phone} />);
 }

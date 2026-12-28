@@ -88,7 +88,6 @@ a.cta { display: inline-block; }
 .summary { max-width: 340px; margin: 14px 0 14px auto; }
 .summary > div { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; }
 .summary .total { margin: 0; }
-.warranty { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 6px 0; }
 .columns .form label:not(.check) { display: flex; flex-direction: column; gap: 4px; }
 .claim-form { width: 100%; }
 .claim-form label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
@@ -608,3 +607,44 @@ button.text-link { background: none; border: 0; padding: 6px; color: #b45309; fo
   body:has(.tab-bar):has(.buy-bar) .compare-bar { bottom: 206px; }
 }
 @media (min-width: 701px) { .home-tabs { flex-wrap: wrap; overflow: visible; } }
+
+/* ค้นคำสั่งซื้อ */
+.lookup-form label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+/* แถบขั้นตอน (สถานะจัดส่ง / งานเคลม) */
+.steps { display: flex; list-style: none; margin: 14px 0; padding: 0; }
+.steps li { flex: 1; min-width: 0; position: relative; padding-top: 22px; text-align: center; font-size: 12px; color: #8a93a8; }
+.steps li::before { content: ''; position: absolute; top: 2px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #d5dbe8; z-index: 1; }
+.steps li + li::after { content: ''; position: absolute; top: 8px; right: 50%; width: 100%; height: 3px; background: #d5dbe8; }
+.steps li.done, .steps li.now { color: #182033; }
+.steps li.done::before, .steps li.now::before, .steps li.done + li::after { background: #2c4388; }
+.steps li.done + li.now::after { background: #2c4388; }
+.steps li.now { font-weight: 700; }
+.steps li.now::before { box-shadow: 0 0 0 4px #2c438833; }
+/* หน้าแจ้งเคลม: โทนเขียว ให้ต่างจากหน้าติดตามคำสั่งซื้อ */
+.claim-hero { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: flex-start; padding: 22px; border-radius: 16px; color: #fff; background: linear-gradient(120deg, #063b32, #0d7a64); }
+.claim-hero > span { font-size: 40px; }
+.claim-hero > div { flex: 1; min-width: 220px; }
+.claim-hero h2, .claim-hero p { margin: 0; }
+.claim-hero a { flex-basis: 100%; color: #bff3e4; font-size: 14px; }
+.claim-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; list-style: none; padding: 0; }
+.claim-how li { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-content: start; background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 1px 4px #0001; }
+.claim-how span { grid-row: span 2; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #d9f2ea; color: #0b6653; font-weight: 700; }
+.claim-how small { color: #697289; }
+.claim-page button:not(.secondary):not(.eye) { background: #0d7a64; border-color: #0d7a64; color: #fff; }
+.claim-order ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; align-items: start; }
+.cover { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; background: #fff; border-radius: 12px; padding: 14px; border-top: 4px solid #0d7a64; box-shadow: 0 1px 4px #0001; }
+.cover.waiting { border-top-color: #d99a00; }
+.cover.expired { border-top-color: #b7bdcb; }
+.cover-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; width: 100%; }
+.cover-head b { min-width: 0; overflow-wrap: anywhere; }
+.cover-tag { white-space: nowrap; font-size: 13px; padding: 2px 10px; border-radius: 10px; background: #d9f2ea; color: #0b6653; }
+.cover.waiting .cover-tag { background: #fff0cc; color: #7a5600; }
+.cover.expired .cover-tag { background: #eceef3; color: #5b6479; }
+.meter { width: 100%; height: 8px; border-radius: 4px; background: #e8ecf3; overflow: hidden; }
+.meter i { display: block; height: 100%; background: #0d7a64; }
+.claim-state { width: 100%; border-top: 1px solid #e8ecf3; padding-top: 8px; }
+.claim-state .steps { font-size: 11px; }
+.claim-state .steps li { font-size: 11px; }
+.claim-state .steps li.done::before, .claim-state .steps li.now::before, .claim-state .steps li.done + li::after { background: #0d7a64; }
+.claim-state .steps li.now::before { box-shadow: 0 0 0 4px #0d7a6433; }
+@media (max-width: 700px) { .claim-how { grid-template-columns: 1fr; } .claim-how small { display: none; } .claim-how span { grid-row: auto; } }

@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { ollama } from './ai/ollama.js';
 import { openDb } from './db/index.js';
+import { compressText, compressedAssets } from './lib/compress.js';
 import { createCustomerSessions } from './lib/customerSessions.js';
 import { errorHandler, fail } from './lib/errors.js';
 import { createSessions } from './lib/sessions.js';
@@ -32,6 +33,7 @@ export async function createApp({ connectionString, schema, adminPassword, seed,
     });
     next();
   });
+  app.use(compressText);
   // บังคับ JSON สำหรับคำขอที่แก้ข้อมูล เพื่อกันฟอร์มจากเว็บอื่นยิงเข้ามา
   app.use('/api', (req, res, next) => {
     if (req.method !== 'GET' && !req.is('application/json')) fail(415, 'ต้องส่งเป็น JSON', 'JSON required');
@@ -53,6 +55,7 @@ export async function createApp({ connectionString, schema, adminPassword, seed,
   app.use('/api', () => fail(404, 'ไม่พบหน้าที่ต้องการ', 'Not found'));
 
   // เสิร์ฟ React ที่ build แล้ว
+  app.use('/assets', compressedAssets(`${DIST}/assets`), express.static(`${DIST}/assets`, { immutable: true, maxAge: '1y' }));
   app.use(express.static(DIST));
   app.get('/{*path}', (req, res) => res.sendFile('index.html', { root: DIST }));
   app.use(errorHandler);

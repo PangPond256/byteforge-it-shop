@@ -1,14 +1,16 @@
 // คำสั่งซื้อหนึ่งรายการฝั่งลูกค้า: สถานะ การโอน แนบสลิป ยืนยันรับของ แจ้งปัญหา
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useLang } from '../i18n.jsx';
-import ClaimForm from './ClaimForm.jsx';
 import MockQr from './MockQr.jsx';
 import ReceiptButton from './ReceiptButton.jsx';
 import ReviewForm from './ReviewForm.jsx';
+import Steps from './Steps.jsx';
+import { useOrder } from '../hooks/useOrder.js';
 import { api } from '../lib/api.js';
 import { baht, time } from '../lib/format.js';
 import { readBase64 } from '../lib/productForm.js';
-import { CLAIM_DONE, CLAIM_STATUS, PAY_WITHIN_HOURS, receiptReady, statusName } from '../../../shared/catalog.js';
+import { PAY_WITHIN_HOURS, receiptReady, statusName } from '../../../shared/catalog.js';
 import { ask } from './dialog.js';
 
 function PaymentBox({ order, send }) {
@@ -46,44 +48,20 @@ function PaymentBox({ order, send }) {
   );
 }
 
-// ประกันของสินค้าแต่ละรายการ และปุ่มแจ้งเคลม
-function Warranty({ item, send }) {
-  const { lang, t } = useLang();
-  const { claim, warranty_months: months, warranty_until: until } = item;
-  const [filing, setFiling] = useState(false);
-  if (!months) return null;
-  const valid = until && new Date(until) >= new Date();
-  const open = claim && !CLAIM_DONE.includes(claim.status);
-  const day = until && new Date(until).toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-GB', { dateStyle: 'medium' });
-
-  return (
-    <div className="warranty">
-      <small>🛡 {!until ? t(`ประกัน ${months} เดือน (เริ่มใช้สิทธิ์เมื่อคำสั่งซื้อสำเร็จ)`, `${months}-month warranty (active once the order is completed)`)
-        : valid ? t(`ประกันถึง ${day}`, `Under warranty until ${day}`) : t(`หมดประกันเมื่อ ${day}`, `Warranty ended ${day}`)}</small>
-      {claim && <small>{t('เรื่องเคลม', 'Claim')}: <b>{t(CLAIM_STATUS[claim.status])}</b> · {claim.detail}{claim.note && ` · ${t('ร้านแจ้ง', 'Shop')}: ${claim.note}`}</small>}
-      {valid && !open && (filing
-        ? <ClaimForm item={item} send={send} close={() => setFiling(false)} />
-        : <button className="secondary" onClick={() => setFiling(true)}>{t('แจ้งเคลม', 'File a claim')}</button>)}
-    </div>
-  );
+// ความคืบหน้าการจัดส่ง (เก็บเงินปลายทางไม่มีขั้น "ชำระแล้ว" ก่อนส่ง)
+function Progress({ order }) {
+  const { t } = useLang();
+  if (order.status === 'cancelled') return null;
+  const keys = order.payment === 'cod' ? ['pending', 'shipped', 'completed'] : ['pending', 'paid', 'shipped', 'completed'];
+  const reached = order.status === 'disputed' ? 'shipped' : order.status === 'paid' && order.payment === 'cod' ? 'pending' : order.status;
+  const label = (key) => (key === 'pending' ? t('สั่งซื้อแล้ว', 'Ordered') : t(statusName({ ...order, status: key })));
+  // สำเร็จแล้วถือว่าผ่านครบทุกขั้น
+  return <Steps labels={keys.map(label)} current={reached === 'completed' ? keys.length : keys.indexOf(reached)} />;
 }
 
 export default function OrderCard({ order: initial, phone }) {
   const { lang, t } = useLang();
-  const [order, setOrder] = useState(initial);
-  const [error, setError] = useState('');
-  useEffect(() => { setOrder(initial); }, [initial]);
-
-  async function send(action, extra) {
-    setError('');
-    try {
-      setOrder(await api(`/api/track/${action}`, { code: order.code, phone, ...extra }));
-      return true;
-    } catch (e) {
-      setError(e.message);
-      return false;
-    }
-  }
+  const { order, error, send } = useOrder(initial, phone);
 
   async function confirmReceived() {
     if (await ask({
@@ -103,12 +81,12 @@ export default function OrderCard({ order: initial, phone }) {
     <div className="panel result">
       <h3>{order.code} <span className={`tag ${order.status}`}>{t(statusName(order))}</span></h3>
       <small className="muted">{time(order.created_at, lang)}</small>
+      <Progress order={order} />
       {order.items.map((i, n) => (
         <div key={n}>
           <div className="line">
             <span>{i.name} × {i.qty}</span><b>{baht(i.price * i.qty)}</b>
           </div>
-          <Warranty item={i} send={send} />
           {order.status === 'completed' && <ReviewForm item={i} send={send} />}
         </div>
       ))}
@@ -118,6 +96,9 @@ export default function OrderCard({ order: initial, phone }) {
         {order.tracking && <><br />{t('เลขพัสดุ', 'Tracking number')}: <b>{order.tracking}</b></>}
       </p>
       <div className="total">{t('รวม', 'Total')} <b>{baht(order.total)}</b></div>
+      {order.status !== 'cancelled' && order.items.some((i) => i.warranty_months) && (
+        <p><Link to="/claim" state={{ code: order.code, phone }}>🛡 {t('ดูประกันและแจ้งเคลม', 'Warranty and claims')} →</Link></p>
+      )}
       {receiptReady(order) && <p><ReceiptButton load={() => api('/api/track/receipt', { code: order.code, phone })} /></p>}
       {held && order.status === 'pending' && <PaymentBox order={order} send={send} />}
       {held && ['paid', 'shipped', 'disputed'].includes(order.status) && (
