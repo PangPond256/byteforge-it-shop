@@ -390,3 +390,11 @@ button.heart { position: absolute; z-index: 2; width: 36px; height: 36px; paddin
 @media (max-width: 700px) { .cat-strip .cat-tiles a { flex: 0 0 76px; } .cat-strip > button { display: none; } }
 @media (prefers-reduced-motion: reduce) { .cat-strip .cat-tiles { scroll-behavior: auto; } }
 .form.login button.text-link { background: none; border: 0; color: #b45309; text-decoration: underline; padding: 8px; }
+
+/* เข้าสู่ระบบ/สมัครสมาชิก การ์ดกลางจอ */
+.auth { width: 100%; max-width: 400px; margin: 24px auto; padding: 28px 24px; background: #fff; border-radius: 16px; box-shadow: 0 6px 24px #111a3318; }
+.auth h2 { margin: 0; text-align: center; }
+dialog.auth-dialog { margin: auto; border: 0; border-radius: 16px; padding: 0; width: min(400px, 94vw); max-height: 94dvh; color: #182033; }
+.auth-dialog .auth { margin: 0; box-shadow: none; padding-top: 40px; }
+.auth-dialog button.close { position: absolute; top: 8px; right: 8px; padding: 4px 10px; background: none; border: 0; color: #55607a; }
+@media (max-width: 700px) { .auth input { font-size: 16px; } }

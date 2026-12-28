@@ -121,7 +121,6 @@ dialog.editor > form { display: flex; flex-direction: column; height: 100%; }
 .editor label { gap: 4px; }
 .editor input, .editor select, .editor textarea { min-width: 0; width: 100%; }
 .editor input[type=checkbox] { width: 18px; height: 18px; }
-.req { color: #c02626; font-style: normal; margin-left: 2px; }
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; align-items: start; }
 .grid2 .wide { grid-column: 1 / -1; }
 .editor .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -213,8 +212,12 @@ label.dropzone:hover, label.dropzone.over { border-color: #ff8a1f; background: #
 .icon-picker button.on { background: #111a33; border-color: #111a33; color: #fff; }
 .category-name { display: inline-flex; align-items: center; gap: 8px; color: #2c4388; }
 .category-name b { color: #111a33; }
-button.toggle { min-width: 72px; padding: 5px 12px; border-radius: 999px; background: #e6e9f0; border-color: #c8cfdd; color: #55607a; white-space: nowrap; }
-button.toggle.on { background: #1d8a4a; border-color: #1d8a4a; color: #fff; }
+button.switch-toggle { display: inline-flex; align-items: center; gap: 8px; min-width: 96px; padding: 4px 6px; background: none; border: 0; color: #55607a; white-space: nowrap; }
+.switch-toggle .track { display: inline-block; width: 46px; height: 26px; padding: 3px; border-radius: 13px; background: #b7bfd0; transition: background .15s; }
+.switch-toggle .knob { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #fff; font-size: 12px; line-height: 1; box-shadow: 0 1px 3px #0004; transition: transform .15s; }
+.switch-toggle.on { color: #15703b; }
+.switch-toggle.on .track { background: #1d8a4a; }
+.switch-toggle.on .knob { transform: translateX(20px); }
 tr.picked { background: #fff5e8; }
 .category-products { margin-top: 20px; }
 .move-in { margin-top: 14px; }
@@ -238,3 +241,12 @@ tr.picked { background: #fff5e8; }
 }
 .temp-password { border: 2px solid #ff8a1f; margin-bottom: 14px; }
 .temp-password code { font-size: 26px; letter-spacing: 2px; user-select: all; overflow-wrap: anywhere; }
+
+/* ใบนับสต็อก */
+.count-sheet table { margin-top: 14px; font-size: 13px; }
+.receipt-sheet.count-sheet th, .receipt-sheet.count-sheet td { border: 1px solid #8b93a7; padding: 5px 8px; text-align: left; }
+.count-sheet th.group { background: #e9edf6; font-size: 14px; }
+.count-sheet td:first-child, .count-sheet th:nth-child(1) { width: 88px; white-space: nowrap; }
+.count-sheet tr > *:nth-child(3) { width: 90px; }
+.count-sheet tr > *:nth-child(4) { width: 120px; }
+.count-sheet tr { break-inside: avoid; }

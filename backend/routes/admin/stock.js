@@ -44,8 +44,8 @@ export function stockRoutes(router, db) {
 
   // จำนวนที่คลังควรนับได้ = พร้อมขาย + จองรอส่ง
   router.get('/stock-sheet', async (req, res) => {
-    res.json(await db.all(`SELECT p.id, p.sku, p.name, p.stock, ${RESERVED_SQL} AS reserved
-      FROM products p ORDER BY p.sku`));
+    res.json(await db.all(`SELECT p.id, p.sku, p.name, p.category, p.stock, ${RESERVED_SQL} AS reserved
+      FROM products p ORDER BY p.category, p.sku`));
   });
 
   router.post('/stock-count', async (req, res) => {

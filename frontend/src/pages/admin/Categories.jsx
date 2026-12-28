@@ -2,7 +2,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import CategoryIcon from '../../components/CategoryIcon.jsx';
+import Switch from '../../components/Switch.jsx';
 import { Table } from '../../components/Table.jsx';
+import { ask } from '../../components/dialog.js';
 import { useData } from '../../hooks/useData.js';
 import { useLang } from '../../i18n.jsx';
 import { api } from '../../lib/api.js';
@@ -120,9 +122,12 @@ export default function Categories({ handle, toast }) {
   const url = (key) => `/api/admin/categories/${encodeURIComponent(key)}`;
   const show = (key) => setParams(key ? { cat: key } : {}, { replace: true });
 
-  function toggleCategory(c) {
-    if (c.active && c.selling > 0 && !confirm(t(`ปิดหมวด ${c.th}? สินค้า ${c.selling} รายการจะหายจากหน้าร้านจนกว่าจะเปิดใหม่`,
-      `Close ${c.en}? ${c.selling} products will disappear from the shop until you reopen it.`))) return;
+  async function toggleCategory(c) {
+    if (c.active && c.selling > 0 && !await ask({
+      title: t(`ปิดหมวด ${c.th}?`, `Close ${c.en}?`),
+      message: t(`สินค้า ${c.selling} รายการจะหายจากหน้าร้านจนกว่าจะเปิดใหม่`, `${c.selling} products will disappear from the shop until you reopen it.`),
+      ok: t('ปิดหมวด', 'Close category'), danger: true,
+    })) return;
     run(() => api(url(c.key), { active: !c.active }, 'PUT'),
       c.active ? t('ปิดหมวดแล้ว', 'Category closed') : t('เปิดหมวดแล้ว', 'Category opened'));
   }
@@ -147,14 +152,13 @@ export default function Categories({ handle, toast }) {
             <td>{c.products}{c.sold_out > 0 && <> <span className="tag cancelled">{t(`หมด ${c.sold_out}`, `${c.sold_out} sold out`)}</span></>}</td>
             <td>{c.stock}</td>
             <td>
-              <button type="button" role="switch" aria-checked={c.active} className={`toggle ${c.active ? 'on' : ''}`}
-                onClick={() => toggleCategory(c)}>{c.active ? t('เปิด', 'Open') : t('ปิด', 'Closed')}</button>
+              <Switch on={c.active} name={t(c)} label={c.active ? t('เปิด', 'Open') : t('ปิด', 'Closed')} onClick={() => toggleCategory(c)} />
             </td>
             <td className="actions">
               <button onClick={() => show(c.key === open?.key ? '' : c.key)}>{t('จัดการสินค้า', 'Products')}</button>
               <button className="secondary" onClick={() => { setEditing(c.key); window.scrollTo(0, 0); }}>{t('แก้ชื่อ', 'Rename')}</button>
               {!c.builtin && !c.products && (
-                <button className="secondary" onClick={() => confirm(t(`ลบหมวด ${c.th}?`, `Delete ${c.en}?`)) &&
+                <button className="secondary" onClick={async () => await ask({ title: t(`ลบหมวด ${c.th}?`, `Delete ${c.en}?`), ok: t('ลบ', 'Delete'), danger: true }) &&
                   run(() => api(url(c.key), {}, 'DELETE'), t('ลบหมวดแล้ว', 'Category deleted'))}>{t('ลบ', 'Delete')}</button>
               )}
             </td>
@@ -177,11 +181,9 @@ export default function Categories({ handle, toast }) {
                   <td>{baht(p.sale_price ?? p.price)}</td>
                   <td><span className={`tag ${p.stock ? 'paid' : 'cancelled'}`}>{p.stock}</span></td>
                   <td>
-                    <button type="button" role="switch" aria-checked={p.active} className={`toggle ${p.active ? 'on' : ''}`}
+                    <Switch on={p.active} name={p.name} label={p.active ? t('เปิด', 'On') : t('ปิด', 'Off')}
                       onClick={() => run(() => api(`/api/admin/products/${p.id}/active`, { active: !p.active }, 'PUT'),
-                        p.active ? t('ปิดการขายแล้ว', 'Hidden') : t('เปิดขายแล้ว', 'On sale'))}>
-                      {p.active ? t('เปิด', 'On') : t('ปิด', 'Off')}
-                    </button>
+                        p.active ? t('ปิดการขายแล้ว', 'Hidden') : t('เปิดขายแล้ว', 'On sale'))} />
                   </td>
                   <td className="actions">
                     <button className="secondary" onClick={() => setAdjusting(p.id)}>{t('ปรับสต็อก', 'Stock')}</button>

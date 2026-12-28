@@ -7,6 +7,7 @@ import { useLang } from '../../i18n.jsx';
 import { api } from '../../lib/api.js';
 import { baht, time } from '../../lib/format.js';
 import { PAYMENTS, STATUS, nextStatuses, receiptReady, statusName } from '../../../../shared/catalog.js';
+import { ask } from '../../components/dialog.js';
 
 export default function Orders({ handle, onChange }) {
   const { lang, t } = useLang();
@@ -48,11 +49,11 @@ export default function Orders({ handle, onChange }) {
   }
 
   async function change(order, status) {
-    const ask = question(order, status);
-    if (ask && !confirm(ask)) return;
+    const text = question(order, status);
+    if (text && !await ask({ title: text, danger: status === 'cancelled' })) return;
     let tracking = '';
     if (status === 'shipped' && order.shipping_method !== 'pickup') {
-      tracking = prompt(t('ขนส่งและเลขพัสดุ (เว้นว่างได้)', 'Carrier and tracking number (optional)'), '');
+      tracking = await ask({ title: t('ขนส่งและเลขพัสดุ', 'Carrier and tracking number'), input: t('เว้นว่างได้', 'Optional'), ok: t('บันทึกว่าส่งแล้ว', 'Mark as shipped') });
       if (tracking === null) return; // กดยกเลิก
     }
     try {

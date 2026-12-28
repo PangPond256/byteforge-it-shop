@@ -4,12 +4,16 @@ import { Table } from '../../components/Table.jsx';
 import { useLang } from '../../i18n.jsx';
 import { api } from '../../lib/api.js';
 import { downloadCsv, parseCounts } from '../../lib/csv.js';
+import { CATEGORIES } from '../../../../shared/catalog.js';
+import CountSheet from './CountSheet.jsx';
+import { ask } from '../../components/dialog.js';
 
 export default function StockCount({ handle, toast }) {
   const { t } = useLang();
   const [rows, setRows] = useState(null);
   const [notes, setNotes] = useState([]);
   const [fileName, setFileName] = useState('');
+  const [printing, setPrinting] = useState(null); // รายการสำหรับใบนับกระดาษ
 
   const sheet = () => api('/api/admin/stock-sheet');
 
@@ -17,7 +21,18 @@ export default function StockCount({ handle, toast }) {
     try {
       const products = await sheet();
       if (!products.length) return toast(t('ยังไม่มีสินค้าให้ตรวจนับ', 'There are no products to count yet'));
-      downloadCsv('stock_count.csv', ['sku', 'name', 'counted'], products.map((p) => [p.sku, p.name, '']));
+      downloadCsv('stock_count.csv', ['sku', 'name', 'category', 'counted'],
+        products.map((p) => [p.sku, p.name, t(CATEGORIES[p.category]), '']));
+    } catch (e) {
+      handle(e);
+    }
+  }
+
+  async function paper() {
+    try {
+      const products = await sheet();
+      if (!products.length) return toast(t('ยังไม่มีสินค้าให้ตรวจนับ', 'There are no products to count yet'));
+      setPrinting(products);
     } catch (e) {
       handle(e);
     }
@@ -48,7 +63,7 @@ export default function StockCount({ handle, toast }) {
   const short = diffs.filter((r) => r.counted < r.expected).length;
 
   async function apply() {
-    if (!confirm(t(`ปรับสต็อก ${diffs.length} รายการตามผลนับ?`, `Adjust ${diffs.length} items to the counted quantity?`))) return;
+    if (!await ask({ title: t(`ปรับสต็อก ${diffs.length} รายการตามผลนับ?`, `Adjust ${diffs.length} items to the counted quantity?`) })) return;
     try {
       await api('/api/admin/stock-count',
         { items: diffs.map(({ id, expected, counted }) => ({ id, expected, counted })) });
@@ -78,6 +93,7 @@ export default function StockCount({ handle, toast }) {
           <li key={title} className="panel">
             <i>{i + 1}</i><b>{title}</b><small className="muted">{text}</small>
             {i === 0 && <button className="secondary" onClick={template}>⬇ {t('ดาวน์โหลดใบนับ', 'Download sheet')}</button>}
+            {i === 0 && <button className="secondary" onClick={paper}>🖨️ {t('พิมพ์ใบนับ', 'Print sheet')}</button>}
             {i === 2 && (
               <DropZone accept=".csv,.txt" onFiles={upload}>
                 <b>⬆ {t('ลากไฟล์ CSV มาวาง หรือกดเลือก', 'Drop the CSV or click')}</b>
@@ -86,6 +102,7 @@ export default function StockCount({ handle, toast }) {
           </li>
         ))}
       </ol>
+      {printing && <CountSheet products={printing} close={() => setPrinting(null)} />}
       {notes.map((n) => <p key={n} className="stock low">{n}</p>)}
       {rows && (
         <>

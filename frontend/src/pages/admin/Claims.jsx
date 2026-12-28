@@ -5,6 +5,7 @@ import { useLang } from '../../i18n.jsx';
 import { api } from '../../lib/api.js';
 import { time } from '../../lib/format.js';
 import { CLAIM_DONE, CLAIM_STATUS } from '../../../../shared/catalog.js';
+import { ask } from '../../components/dialog.js';
 
 export default function Claims({ handle }) {
   const { lang, t } = useLang();
@@ -13,7 +14,7 @@ export default function Claims({ handle }) {
   async function save(e, id) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.target));
-    if (CLAIM_DONE.includes(data.status) && !confirm(t('ปิดเรื่องแล้วแก้ไขไม่ได้อีก ยืนยัน?', 'A closed claim cannot be edited again. Continue?'))) return;
+    if (CLAIM_DONE.includes(data.status) && !await ask({ title: t('ปิดเรื่องนี้?', 'Close this claim?'), message: t('ปิดเรื่องแล้วแก้ไขไม่ได้อีก', 'A closed claim cannot be edited again.') })) return;
     try {
       await api(`/api/admin/claims/${id}`, data);
     } catch (err) {

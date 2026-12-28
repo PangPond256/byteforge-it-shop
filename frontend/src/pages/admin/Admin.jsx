@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import Bell from '../../components/Bell.jsx';
 import Chat from '../../components/chat/Chat.jsx';
+import Field from '../../components/Field.jsx';
 import { useToast } from '../../hooks/useToast.jsx';
 import { LangSwitch, useLang } from '../../i18n.jsx';
 import { api } from '../../lib/api.js';
@@ -100,7 +101,7 @@ export default function Admin() {
             <p className="muted">{t('สำหรับพนักงานร้านเท่านั้น ลูกค้าสมัครและเข้าสู่ระบบที่ไอคอน "สมาชิก" ในหน้าร้าน',
               'Shop staff only. Customers sign in with the "Account" icon in the shop.')}</p>
             <label>{t('ชื่อผู้ใช้', 'Username')}<input name="username" defaultValue="admin" autoComplete="username" required /></label>
-            <label>{t('รหัสผ่าน', 'Password')}<input name="password" type="password" autoComplete="current-password" required /></label>
+            <Field label={t('รหัสผ่าน', 'Password')} name="password" type="password" autoComplete="current-password" required />
             <button>{t('เข้าสู่ระบบ', 'Sign in')}</button>
           </form>
         </main>

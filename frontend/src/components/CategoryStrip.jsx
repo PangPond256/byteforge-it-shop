@@ -12,6 +12,7 @@ export default function CategoryStrip() {
 
   const measure = () => {
     const el = row.current;
+    if (!el) return; // ออกจากหน้าแรกไปแล้ว
     const next = { prev: el.scrollLeft > 4, next: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 };
     setCan((now) => (now.prev === next.prev && now.next === next.next ? now : next));
   };

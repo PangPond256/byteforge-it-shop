@@ -78,3 +78,27 @@ button:focus-visible, a:focus-visible { outline: 3px solid #5b8cff; outline-offs
   .receipt-sheet { max-width: none; border-radius: 0; padding: 0 8mm; }
   .receipt-tools { display: none; }
 }
+
+/* popup ยืนยันกลางจอ */
+dialog.ask { margin: auto; border: 0; border-radius: 16px; padding: 24px; width: min(420px, 92vw); text-align: center; box-shadow: 0 20px 60px #0006; color: #182033; }
+dialog.ask::backdrop, dialog.auth-dialog::backdrop { background: #0b1020a6; }
+.ask h3 { margin: 0 0 8px; }
+.ask p { margin: 0; color: #55607a; white-space: pre-line; line-height: 1.6; }
+.ask input { width: 100%; margin-top: 14px; }
+.ask-actions { display: flex; flex-direction: row-reverse; gap: 10px; margin-top: 20px; }
+.ask-actions button { flex: 1; min-height: 44px; }
+.ask.danger button[value=yes] { background: #c02626; border-color: #c02626; color: #fff; }
+
+/* ช่องกรอก คำเตือน และปุ่มลูกตา */
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.field > label:first-child { display: block; }
+.field input { width: 100%; min-width: 0; }
+.field.invalid input { border-color: #c02626; background: #fff6f6; box-shadow: 0 0 0 1px #c02626; }
+.field-error { color: #c02626; font-weight: 600; }
+.req { color: #c02626; font-style: normal; margin-left: 2px; }
+.form-alert { margin: 0; padding: 10px 12px; border: 1px solid #f0b4b4; border-radius: 8px; background: #fdecec; color: #a51d1d; font-size: 14px; }
+.password { position: relative; display: block; }
+.password input { padding-right: 48px; }
+.password input::-ms-reveal { display: none; }
+.password button.eye { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); display: flex; padding: 6px 8px; background: none; border: 0; color: #55607a; }
+.password button.eye[aria-pressed=true] { color: #d96b00; }

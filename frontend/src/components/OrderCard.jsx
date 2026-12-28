@@ -9,6 +9,7 @@ import { api } from '../lib/api.js';
 import { baht, time } from '../lib/format.js';
 import { readBase64 } from '../lib/productForm.js';
 import { CLAIM_DONE, CLAIM_STATUS, receiptReady, statusName } from '../../../shared/catalog.js';
+import { ask } from './dialog.js';
 
 function PaymentBox({ order, send }) {
   const { t } = useLang();
@@ -79,13 +80,16 @@ export default function OrderCard({ order: initial, phone }) {
     }
   }
 
-  function confirmReceived() {
-    if (confirm(t('ได้รับสินค้าครบและใช้งานได้แล้ว? ยืนยันแล้วเงินจะโอนให้ร้านและย้อนกลับไม่ได้',
-      'Received everything in working order? This releases the money to the shop and cannot be undone.'))) send('confirm');
+  async function confirmReceived() {
+    if (await ask({
+      title: t('ได้รับสินค้าครบและใช้งานได้แล้ว?', 'Received everything in working order?'),
+      message: t('ยืนยันแล้วเงินจะโอนให้ร้านและย้อนกลับไม่ได้', 'This releases the money to the shop and cannot be undone.'),
+      ok: t('ได้รับแล้ว', 'I received it'),
+    })) send('confirm');
   }
 
-  function reportProblem() {
-    const problem = prompt(t('สินค้ามีปัญหาอะไร', 'What is wrong with your order?'));
+  async function reportProblem() {
+    const problem = await ask({ title: t('สินค้ามีปัญหาอะไร', 'What is wrong with your order?'), input: t('อธิบายอาการสั้น ๆ', 'Describe the problem'), ok: t('ส่งเรื่อง', 'Send') });
     if (problem) send('problem', { problem });
   }
 

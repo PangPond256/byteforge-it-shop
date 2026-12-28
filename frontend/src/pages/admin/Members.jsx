@@ -5,6 +5,7 @@ import { useData } from '../../hooks/useData.js';
 import { useLang } from '../../i18n.jsx';
 import { api } from '../../lib/api.js';
 import { time } from '../../lib/format.js';
+import { ask } from '../../components/dialog.js';
 
 export default function Members({ handle, onChange }) {
   const { lang, t } = useLang();
@@ -15,8 +16,12 @@ export default function Members({ handle, onChange }) {
 
   async function issue(m) {
     const who = m.username || m.phone;
-    if (!confirm(t(`ยืนยันแล้วว่าผู้ขอคือเจ้าของบัญชี ${who}? (โทรกลับเบอร์ในบัญชี หรือสอบถามเลขคำสั่งซื้อ)\nรหัสเดิมจะใช้ไม่ได้ และบัญชีจะออกจากระบบทุกเครื่อง`,
-      `Have you checked that the person owns account ${who}? (call the number on the account, or ask for an order number)\nThe old password stops working and the account is signed out everywhere.`))) return;
+    if (!await ask({
+      title: t(`ยืนยันแล้วว่าผู้ขอคือเจ้าของบัญชี ${who}?`, `Have you checked that the person owns account ${who}?`),
+      message: t('โทรกลับเบอร์ในบัญชี หรือสอบถามเลขคำสั่งซื้อ\nรหัสเดิมจะใช้ไม่ได้ และบัญชีจะออกจากระบบทุกเครื่อง',
+        'Call the number on the account, or ask for an order number.\nThe old password stops working and the account is signed out everywhere.'),
+      ok: t('ออกรหัสชั่วคราว', 'Issue password'), danger: true,
+    })) return;
     try {
       setIssued({ who, ...await api(`/api/admin/members/${m.id}/temp-password`, {}) });
       window.scrollTo(0, 0);

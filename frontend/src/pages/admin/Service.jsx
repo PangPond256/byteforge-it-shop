@@ -4,6 +4,7 @@ import { useData } from '../../hooks/useData.js';
 import { useLang } from '../../i18n.jsx';
 import { api } from '../../lib/api.js';
 import { CATEGORIES } from '../../../../shared/catalog.js';
+import { ask } from '../../components/dialog.js';
 
 export default function Service({ handle, toast }) {
   const { t } = useLang();
@@ -33,11 +34,11 @@ export default function Service({ handle, toast }) {
     });
   }
 
-  function saveWarranty(e) {
+  async function saveWarranty(e) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.target));
     const name = t(CATEGORIES[data.category]);
-    if (!confirm(t(`ตั้งประกัน ${data.months} เดือน ให้สินค้าหมวด ${name} ทุกรุ่น?`, `Set a ${data.months}-month warranty on every product in ${name}?`))) return;
+    if (!await ask({ title: t(`ตั้งประกัน ${data.months} เดือน ให้สินค้าหมวด ${name} ทุกรุ่น?`, `Set a ${data.months}-month warranty on every product in ${name}?`) })) return;
     run(async () => {
       const { updated } = await api('/api/admin/warranty', data);
       toast(t(`ตั้งแล้ว ${updated} รุ่น`, `Updated ${updated} products`));

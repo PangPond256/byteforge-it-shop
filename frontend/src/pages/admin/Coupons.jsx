@@ -6,6 +6,7 @@ import { useData } from '../../hooks/useData.js';
 import { useLang } from '../../i18n.jsx';
 import { api } from '../../lib/api.js';
 import { couponLabel } from '../../../../shared/coupon.js';
+import { ask } from '../../components/dialog.js';
 
 export default function Coupons({ handle, toast }) {
   const { lang, t } = useLang();
@@ -74,7 +75,7 @@ export default function Coupons({ handle, toast }) {
               <button className="secondary" onClick={() => run(() => api(url(c.code), { active: !c.active }, 'PUT'))}>
                 {c.active ? t('ปิดใช้', 'Turn off') : t('เปิดใช้', 'Turn on')}
               </button>
-              {!c.used && <button className="secondary" onClick={() => confirm(t(`ลบคูปอง ${c.code}?`, `Delete coupon ${c.code}?`)) && run(() => api(url(c.code), {}, 'DELETE'))}>{t('ลบ', 'Delete')}</button>}
+              {!c.used && <button className="secondary" onClick={async () => await ask({ title: t(`ลบคูปอง ${c.code}?`, `Delete coupon ${c.code}?`), ok: t('ลบ', 'Delete'), danger: true }) && run(() => api(url(c.code), {}, 'DELETE'))}>{t('ลบ', 'Delete')}</button>}
             </td>
           </tr>
         ))}

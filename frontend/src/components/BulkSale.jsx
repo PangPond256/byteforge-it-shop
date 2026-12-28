@@ -2,6 +2,7 @@
 import { useLang } from '../i18n.jsx';
 import { api } from '../lib/api.js';
 import { CATEGORIES } from '../../../shared/catalog.js';
+import { ask } from './dialog.js';
 
 export default function BulkSale({ handle, toast }) {
   const { t } = useLang();
@@ -15,7 +16,7 @@ export default function BulkSale({ handle, toast }) {
     const question = percent
       ? t(`ลดราคา ${name} ${percent}%? ราคาลดเดิมของสินค้ากลุ่มนี้จะถูกเขียนทับ`, `Take ${percent}% off ${name}? Existing sale prices in it are replaced.`)
       : t(`ยกเลิกราคาลดของ ${name} ทั้งหมด?`, `Remove every sale price in ${name}?`);
-    if (!confirm(question)) return;
+    if (!await ask({ title: question })) return;
     try {
       const { updated } = await api('/api/admin/sale', { category, percent });
       toast(t(`เปลี่ยนราคาแล้ว ${updated} รุ่น`, `Updated ${updated} products`));

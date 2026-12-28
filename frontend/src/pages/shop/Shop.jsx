@@ -12,7 +12,7 @@ import { useCart } from '../../hooks/useCart.js';
 import { useToast } from '../../hooks/useToast.jsx';
 import { LangSwitch, useLang } from '../../i18n.jsx';
 import { api } from '../../lib/api.js';
-import Account from './Account.jsx';
+import Account, { SignIn } from './Account.jsx';
 import Builder from './Builder.jsx';
 import Cart from './Cart.jsx';
 import Catalog from './Catalog.jsx';
@@ -31,6 +31,7 @@ export default function Shop() {
   const [lastOrder, setLastOrder] = useState(null);
   const [toastView, toast] = useToast();
   const [chatOpen, setChatOpen] = useState(false);
+  const [signingIn, setSigningIn] = useState(false); // popup เข้าสู่ระบบ/สมัครสมาชิก
   const [draft, setDraft] = useState('');
   const cart = useCart(products, toast);
   const compare = useCompare(products, toast);
@@ -51,6 +52,12 @@ export default function Shop() {
   // แถบซ้ายอยู่เฉพาะหน้าเลือกสินค้า หน้าแรกเป็นหน้าร้านเต็มความกว้าง
   const browsing = pathname === '/products' || pathname.startsWith('/product/');
 
+  // ยังไม่เข้าสู่ระบบ: เปิด popup ทับหน้าที่ดูอยู่
+  const openSignIn = (e) => {
+    if (me !== null || pathname === '/account') return;
+    e.preventDefault();
+    setSigningIn(true);
+  };
   const askAI = (question) => {
     setDraft(question);
     setChatOpen(true);
@@ -68,7 +75,7 @@ export default function Shop() {
         {/* หน้าสินค้ามีช่องค้นหาของตัวเอง จึงไม่แสดงซ้ำ */}
         {pathname !== '/products' && <HeaderSearch products={products ?? []} />}
         <div className="actions">
-          <NavLink to="/account" className="icon-link" title={me ? me.name || me.username : t('เข้าสู่ระบบ / สมัครสมาชิก', 'Sign in / sign up')}>
+          <NavLink to="/account" className="icon-link" onClick={openSignIn} title={me ? me.name || me.username : t('เข้าสู่ระบบ / สมัครสมาชิก', 'Sign in / sign up')}>
             <UserIcon /><small>{me ? (me.name.split(' ')[0] || me.username) : t('สมาชิก', 'Sign in')}</small>
           </NavLink>
           {me && !me.mustChange && <Bell key={me.username || me.phone} url="/api/account/notifications" link={() => '/track'} />}
@@ -116,6 +123,16 @@ export default function Shop() {
           t('งบ 30,000 จัดคอมเล่นเกมให้หน่อย', 'Build me a gaming PC for 30,000 baht'),
           t('แรมในร้านมีแบบไหนบ้าง', 'What RAM do you sell?'),
         ]} />
+      {signingIn && !me && (
+        <dialog className="auth-dialog" ref={(d) => { if (d && !d.open) d.showModal(); }} onClose={() => setSigningIn(false)}
+          aria-label={t('เข้าสู่ระบบ / สมัครสมาชิก', 'Sign in / sign up')}>
+          <button type="button" className="close" aria-label={t('ปิด', 'Close')} onClick={(e) => e.target.closest('dialog').close()}>✕</button>
+          <SignIn toast={toast} setMe={(customer) => {
+            setMe(customer);
+            setSigningIn(false);
+          }} />
+        </dialog>
+      )}
       {toastView}
     </WishlistContext.Provider>
   );

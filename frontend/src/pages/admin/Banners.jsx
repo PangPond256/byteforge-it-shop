@@ -4,6 +4,7 @@ import { useData } from '../../hooks/useData.js';
 import { useLang } from '../../i18n.jsx';
 import { api } from '../../lib/api.js';
 import BannerEditor from './BannerEditor.jsx';
+import { ask } from '../../components/dialog.js';
 
 const LIMIT = 8;
 
@@ -21,8 +22,8 @@ export default function Banners({ handle, toast }) {
     }
   }
 
-  function remove(b) {
-    if (confirm(t(`ลบสไลด์ "${b.title}" ถาวร?`, `Permanently delete the slide "${b.title}"?`))) post(`/api/admin/banners/${b.id}/delete`);
+  async function remove(b) {
+    if (await ask({ title: t(`ลบสไลด์ "${b.title}" ถาวร?`, `Permanently delete the slide "${b.title}"?`), ok: t('ลบ', 'Delete'), danger: true })) post(`/api/admin/banners/${b.id}/delete`);
   }
 
   const visible = banners?.filter((b) => b.active).length ?? 0;
