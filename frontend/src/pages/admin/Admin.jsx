@@ -28,7 +28,7 @@ import { MENU } from './menu.js';
 // กดการแจ้งเตือนแล้วไปหน้าที่ต้องจัดการ
 const eventPage = ({ kind }) => ({
   claim_new: '/admin/claims', low_stock: '/admin/products?filter=low', sold_out: '/admin/products?filter=out', slip: '/admin/orders?status=slips',
-  problem: '/admin/orders?status=disputed', reset_request: '/admin/members', order_new: '/admin/orders', review_new: '/admin/reviews',
+  problem: '/admin/orders?status=disputed', reset_request: '/admin/members', order_new: '/admin/orders', order_expired: '/admin/orders', review_new: '/admin/reviews',
 }[kind] ?? '/admin/orders');
 
 const pageAt = (path) => MENU.flatMap((g) => g.pages).find((p) => p.path === path.replace(/\/$/, '')) ?? MENU[0].pages[0];

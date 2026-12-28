@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { PAYMENTS, nextStatuses } from '../../shared/catalog.js';
+import { PAYMENTS, PAY_WITHIN_HOURS, nextStatuses } from '../../shared/catalog.js';
 import { shippingFee } from '../../shared/shipping.js';
 import { fail } from '../lib/errors.js';
 import { integer, phoneNumber, productId, text } from '../lib/validate.js';
@@ -90,6 +90,37 @@ export async function createOrder(db, body, customerId = null) {
   });
 }
 
+const returnStock = async (db, client, order) => {
+  const items = await db.all('SELECT * FROM order_items WHERE order_id = $1 ORDER BY product_id', [order.id], client);
+  for (const item of items) {
+    await moveStock(client, item.product_id, item.qty, `ยกเลิก ${order.code}`);
+  }
+};
+
+// โอนเงินแต่ไม่แนบสลิปภายในกำหนด: ยกเลิกให้เอง สต็อกจะได้ไม่ถูกจองค้าง คืนจำนวนคำสั่งซื้อที่ยกเลิก
+export async function expireUnpaid(db) {
+  const overdue = await db.all(
+    `SELECT id FROM orders WHERE status = 'pending' AND payment = 'transfer'
+       AND created_at < now() - make_interval(hours => $1) ORDER BY id`, [PAY_WITHIN_HOURS]);
+  let cancelled = 0;
+  for (const { id } of overdue) {
+    await db.transaction(async (client) => {
+      const order = await db.get('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [id], client);
+      // ตรวจสลิปหลังล็อกแถวแล้ว กันลูกค้าแนบสลิปเข้ามาพร้อมกัน
+      const slip = await db.get('SELECT 1 FROM payment_slips WHERE order_id = $1', [id], client);
+      if (order.status !== 'pending' || slip) return;
+      await returnStock(db, client, order);
+      await client.query("UPDATE orders SET status = 'cancelled' WHERE id = $1", [id]);
+      await logEvent(client, { kind: 'order_expired', actor: 'system', ref: order.code, detail: order.customer, to: 'admin' });
+      if (order.customer_id) {
+        await logEvent(client, { kind: 'order_status', actor: 'system', ref: order.code, detail: 'cancelled', customerId: order.customer_id, to: 'customer' });
+      }
+      cancelled += 1;
+    });
+  }
+  return cancelled;
+}
+
 // เปลี่ยนสถานะโดยผู้ดูแล
 export async function changeStatus(db, id, status, tracking = '') {
   await db.transaction(async (client) => {
@@ -97,12 +128,7 @@ export async function changeStatus(db, id, status, tracking = '') {
     if (!order) fail(404, 'ไม่พบคำสั่งซื้อ', 'Order not found');
     if (!nextStatuses(order).includes(status)) fail(409, 'เปลี่ยนสถานะนี้ไม่ได้', 'This status change is not allowed');
     // คืนเงินกรณีมีปัญหา: ของยังอยู่กับลูกค้า ให้ปรับสต็อกเองเมื่อได้ของคืน
-    if (status === 'cancelled' && order.status !== 'disputed') {
-      const items = await db.all('SELECT * FROM order_items WHERE order_id = $1 ORDER BY product_id', [id], client);
-      for (const item of items) {
-        await moveStock(client, item.product_id, item.qty, `ยกเลิก ${order.code}`);
-      }
-    }
+    if (status === 'cancelled' && order.status !== 'disputed') await returnStock(db, client, order);
     // โอนเงิน: ได้รับเงินแล้วพักไว้ (held_at) นับเป็นยอดขาย (paid_at) เมื่อสำเร็จเท่านั้น
     await client.query(
       `UPDATE orders SET status = $1,

@@ -31,10 +31,20 @@ export const namedProducts = (text, products) => {
   return products.filter((p) => mentions(t, p.name.toLowerCase()) || t.includes(p.sku.toLowerCase()));
 };
 
-// สินค้าที่ถูกเอ่ยชื่อ/SKU มาก่อน ตามด้วยสินค้าในหมวดที่พูดถึง
+// ถามแค่รุ่นชิป เช่น "RTX 5060" หรือ "7800X3D" (5060 กับ 5060 Ti นับเป็นคนละรุ่น)
+const CHIP = /(?:rtx|gtx|rx|arc)\s*[ab]?\d{3,4}(?:\s*(?:ti|xt|super))?(?![a-z0-9])|(?<![a-z0-9])\d{4,5}(?:x3d|xt|x|kf|k|f|g)(?![a-z0-9])/g;
+
+export function chipProducts(text, products) {
+  const chips = (text.toLowerCase().match(CHIP) ?? []).map((chip) => new RegExp(
+    `(^|[^a-z0-9])${chip.replace(/\s+/g, '').replace(/^([a-z]+)/, '$1\\s*').replace(/(ti|xt|super)$/, '\\s*$1')}(?![a-z0-9])(?!\\s*(ti|xt|super)(?![a-z]))`, 'i'));
+  return products.filter((p) => chips.some((chip) => chip.test(p.name)));
+}
+
+// สินค้าที่ถูกเอ่ยชื่อ/SKU/รุ่นชิปมาก่อน ถ้าไม่ระบุรุ่นชิปจึงรวมสินค้าในหมวดที่พูดถึง
 export function matchProducts(text, products) {
-  const cats = mentionedCategories(text);
-  return [...new Set([...namedProducts(text, products), ...products.filter((p) => cats.includes(p.category))])];
+  const chips = chipProducts(text, products);
+  const cats = chips.length ? [] : mentionedCategories(text);
+  return [...new Set([...namedProducts(text, products), ...chips, ...products.filter((p) => cats.includes(p.category))])];
 }
 
 // ลูกค้าขอจัดสเปคพร้อมงบหรือไม่ คืน { use, budget } หรือ null

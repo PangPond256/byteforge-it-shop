@@ -35,6 +35,9 @@ export const STATUS = {
   cancelled: { th: 'ยกเลิก', en: 'Cancelled' },
 };
 
+// โอนเงินแล้วต้องแนบสลิปภายในกี่ชั่วโมง ไม่เช่นนั้นระบบยกเลิกให้และคืนสต็อก
+export const PAY_WITHIN_HOURS = 48;
+
 export const PAYMENTS = {
   transfer: { th: 'โอนเงิน (ร้านพักเงินไว้จนยืนยันรับของ)', en: 'Bank transfer (held until you confirm receipt)' },
   cod: { th: 'เก็บเงินปลายทาง / ชำระตอนรับของ', en: 'Pay on delivery or pickup' },

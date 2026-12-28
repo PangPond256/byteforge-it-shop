@@ -1,6 +1,17 @@
 // เรียกโมเดลที่รันในเครื่องผ่าน Ollama — ข้อมูลสินค้าและบทสนทนาไม่ออกนอกเครื่อง
 import { config } from '../config.js';
 
+// โหลดโมเดลเข้าหน่วยความจำตั้งแต่เปิดเซิร์ฟเวอร์ คำถามแรกจะได้ไม่ต้องรอ (ไม่มี Ollama ก็ข้ามไป)
+export function warmUp() {
+  const { url, model, numCtx } = config.ollama;
+  fetch(`${url}/api/generate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(300_000),
+    body: JSON.stringify({ model, keep_alive: '30m', options: { num_ctx: numCtx } }),
+  }).catch(() => {});
+}
+
 export const ollama = {
   async *chat(messages) {
     const { url, model, numCtx } = config.ollama;

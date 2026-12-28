@@ -20,6 +20,7 @@ export const EVENTS = {
   slip: { icon: '🧾', group: 'order', th: 'ลูกค้าแนบสลิป', en: 'Payment slip uploaded' },
   received: { icon: '✅', group: 'order', th: 'ลูกค้ายืนยันรับของ', en: 'Customer confirmed receipt' },
   problem: { icon: '❗', group: 'order', th: 'ลูกค้าแจ้งปัญหา', en: 'Problem reported' },
+  order_expired: { icon: '⌛', group: 'order', th: 'ยกเลิกอัตโนมัติ (ไม่แนบสลิป)', en: 'Auto-cancelled (no slip)' },
   order_status: { icon: '🚚', group: 'order', th: 'สถานะคำสั่งซื้อ', en: 'Order status' },
   claim_new: { icon: '🛠️', group: 'claim', th: 'แจ้งเคลมใหม่', en: 'New warranty claim' },
   claim_status: { icon: '🛠️', group: 'claim', th: 'ความคืบหน้าการเคลม', en: 'Claim update' },

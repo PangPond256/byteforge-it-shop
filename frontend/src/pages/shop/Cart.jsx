@@ -6,7 +6,7 @@ import { useShipping } from '../../hooks/useShipping.js';
 import { useLang } from '../../i18n.jsx';
 import { api } from '../../lib/api.js';
 import { baht } from '../../lib/format.js';
-import { PAYMENTS } from '../../../../shared/catalog.js';
+import { PAYMENTS, PAY_WITHIN_HOURS } from '../../../../shared/catalog.js';
 import { shippingFee } from '../../../../shared/shipping.js';
 
 export default function Cart({ rows, setQty, toast, reload, done, me }) {
@@ -86,7 +86,8 @@ export default function Cart({ rows, setQty, toast, reload, done, me }) {
         <select aria-label={t('วิธีชำระเงิน', 'Payment method')} name="payment" value={payment} onChange={(e) => setPayment(e.target.value)}>
           {Object.entries(PAYMENTS).map(([key, name]) => <option key={key} value={key}>{t(name)}</option>)}
         </select>
-        {payment === 'transfer' && <p className="hint">🔒 {t('หลังสั่งซื้อจะเห็นเลขบัญชีและช่องแนบสลิป ร้านพักเงินไว้จนกว่าคุณกดยืนยันรับของ', 'Next you will see the account and slip upload. The shop holds the money until you confirm receipt.')}</p>}
+        {payment === 'transfer' && <p className="hint">🔒 {t('หลังสั่งซื้อจะเห็นเลขบัญชีและช่องแนบสลิป ร้านพักเงินไว้จนกว่าคุณกดยืนยันรับของ', 'Next you will see the account and slip upload. The shop holds the money until you confirm receipt.')}
+          <br />{t(`แนบสลิปภายใน ${PAY_WITHIN_HOURS} ชั่วโมง มิฉะนั้นคำสั่งซื้อจะถูกยกเลิกอัตโนมัติ`, `Attach the slip within ${PAY_WITHIN_HOURS} hours or the order is cancelled automatically`)}</p>}
         <button disabled={busy}>{t('ยืนยันสั่งซื้อ', 'Place order')}</button>
       </form>
       </div>

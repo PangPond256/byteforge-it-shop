@@ -57,5 +57,5 @@ export async function createApp({ connectionString, schema, adminPassword, seed,
   app.get('/{*path}', (req, res) => res.sendFile('index.html', { root: DIST }));
   app.use(errorHandler);
 
-  return { app, pool: db.pool };
+  return { app, pool: db.pool, db };
 }

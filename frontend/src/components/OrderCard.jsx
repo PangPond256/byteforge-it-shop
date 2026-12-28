@@ -8,11 +8,12 @@ import ReviewForm from './ReviewForm.jsx';
 import { api } from '../lib/api.js';
 import { baht, time } from '../lib/format.js';
 import { readBase64 } from '../lib/productForm.js';
-import { CLAIM_DONE, CLAIM_STATUS, receiptReady, statusName } from '../../../shared/catalog.js';
+import { CLAIM_DONE, CLAIM_STATUS, PAY_WITHIN_HOURS, receiptReady, statusName } from '../../../shared/catalog.js';
 import { ask } from './dialog.js';
 
 function PaymentBox({ order, send }) {
-  const { t } = useLang();
+  const { lang, t } = useLang();
+  const deadline = time(new Date(order.created_at).getTime() + PAY_WITHIN_HOURS * 3600_000, lang);
   const [bank, setBank] = useState(null);
   useEffect(() => { api('/api/payment-info').then(setBank).catch(() => {}); }, []);
 
@@ -30,6 +31,10 @@ function PaymentBox({ order, send }) {
           <b>{bank.accountNumber}</b> {bank.accountName}
           {bank.promptpay && <><br />{t('พร้อมเพย์', 'PromptPay')} <b>{bank.promptpay}</b></>}
         </p>
+      )}
+      {!order.has_slip && (
+        <p><b>{t(`กรุณาแนบสลิปภายใน ${deadline}`, `Attach your slip by ${deadline}`)}</b><br />
+          {t('หากเลยกำหนด คำสั่งซื้อจะถูกยกเลิกอัตโนมัติ', 'After that the order is cancelled automatically')}</p>
       )}
       <MockQr code={order.code} total={order.total} />
       <label>
