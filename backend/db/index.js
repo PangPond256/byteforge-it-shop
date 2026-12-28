@@ -5,6 +5,7 @@ import pg from 'pg';
 import { hashPassword } from '../lib/passwords.js';
 import { migrateMembers } from './members.js';
 import { migrateCategories } from './categories.js';
+import { migrateContent } from './content.js';
 import { migrateExtras } from './extras.js';
 import { migrate } from './migrate.js';
 import { seedProducts } from './seed.js';
@@ -44,6 +45,7 @@ export async function openDb({ connectionString, schema, adminPassword, seed = f
   await transaction(migrateBanners);
   await transaction(migrateExtras);
   await transaction(migrateCategories);
+  await transaction(migrateContent);
   await createAdmin(pool, adminPassword);
 
   return { pool, all, get, transaction };

@@ -77,6 +77,7 @@ function ReadySets({ products, add, setBuild }) {
     <section className="band band-sets">
       <div className="section-head">
         <h2>{t('เซตคอมแนะนำ พร้อมซื้อ', 'Ready-made PC sets')}</h2>
+        <Link to="/sets">{t('เซตจากร้าน', 'Shop picks')} →</Link>
         <Link to="/build">{t('จัดเองตามงบ', 'Build your own')} →</Link>
       </div>
       <p className="muted">{t('จัดจากของที่มีในสต็อกตอนนี้ ผ่านการเช็กซ็อกเก็ต แรม และกำลังไฟแล้ว', 'Made from parts in stock now, with socket, RAM and power checked')}</p>
@@ -103,8 +104,8 @@ function ReadySets({ products, add, setBuild }) {
 
 export default function Home({ products, add, compare, openChat, setBuild }) {
   const { t } = useLang();
-  const [home, setHome] = useState({ banners: [], best: [] });
-  useEffect(() => { api('/api/home').then(setHome).catch(() => {}); }, []);
+  const [home, setHome] = useState(); // undefined = กำลังโหลด
+  useEffect(() => { api('/api/home').then(setHome).catch(() => setHome({ banners: [], tiles: [], best: [] })); }, []);
 
   const byIds = (ids) => ids.map((id) => products.find((p) => p.id === id)).filter(Boolean);
   const discount = (p) => 1 - p.price / p.list_price;
@@ -121,14 +122,14 @@ export default function Home({ products, add, compare, openChat, setBuild }) {
   return (
     <>
       <div className="hero">
-        <PromoSlider slides={home.banners} products={products} />
-        <PromoTiles products={products} />
+        <PromoSlider slides={home?.banners ?? []} products={products} />
+        {home && <PromoTiles products={products} custom={home.tiles} />}
       </div>
       <CategoryStrip />
       <SaleRail products={sale} {...shelf} />
       <ReadySets products={products} add={add} setBuild={setBuild} />
       <BudgetPicks products={products} />
-      <Shelf title={t('ขายดีใน 30 วัน', 'Best sellers this month')} products={byIds(home.best)} {...shelf} />
+      <Shelf title={t('ขายดีใน 30 วัน', 'Best sellers this month')} products={byIds(home?.best ?? [])} {...shelf} />
       <Shelf title={t('สินค้ามาใหม่', 'New arrivals')} more="/products" products={newest} {...shelf} />
       {['notebook', 'gpu', 'cpu', 'monitor', 'gear', ...openCategories().map(([k]) => k).filter((k) => k.startsWith('cat-'))].map((cat) => (
         <Shelf key={cat} title={t(CATEGORIES[cat])} more={`/products?category=${cat}`} brands={brandsOf(cat)} {...shelf}

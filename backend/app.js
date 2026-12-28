@@ -9,6 +9,7 @@ import { createSessions } from './lib/sessions.js';
 import { accountRouter } from './routes/account.js';
 import { adminRouter } from './routes/admin/index.js';
 import { authRouter } from './routes/auth.js';
+import { contentRouter } from './routes/content.js';
 import { createChatRouter, shopCart, shopContext } from './routes/chat.js';
 import { loadCategories } from './services/categories.js';
 import { shopRouter } from './routes/shop.js';
@@ -39,10 +40,12 @@ export async function createApp({ connectionString, schema, adminPassword, seed,
   // รูปมีขนาดใหญ่ จึงตรวจสิทธิ์ก่อนแล้วค่อยรับข้อมูล
   app.post('/api/admin/products/:id/images', sessions.requireAdmin, express.json({ limit: '4.5mb' }));
   app.post(['/api/admin/banners', '/api/admin/banners/:id/image'], sessions.requireAdmin, express.json({ limit: '4.5mb' }));
+  app.post(['/api/admin/tiles/:slot', '/api/admin/articles', '/api/admin/articles/:id'], sessions.requireAdmin, express.json({ limit: '4.5mb' }));
   app.post(['/api/track/slip', '/api/track/claim'], express.json({ limit: '4.5mb' }));
   app.use(express.json({ limit: '100kb' }));
 
   app.use('/api', shopRouter(db, members));
+  app.use('/api', contentRouter(db));
   app.use('/api/account', accountRouter(db, members));
   app.use('/api', authRouter(db, sessions));
   app.use('/api/chat', chatRouter('shop', shopContext(db), shopCart(db)));

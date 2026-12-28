@@ -7,6 +7,7 @@ import { useToast } from '../../hooks/useToast.jsx';
 import { LangSwitch, useLang } from '../../i18n.jsx';
 import { api } from '../../lib/api.js';
 import Activity from './Activity.jsx';
+import Articles from './Articles.jsx';
 import Banners from './Banners.jsx';
 import Categories from './Categories.jsx';
 import Claims from './Claims.jsx';
@@ -19,7 +20,9 @@ import Orders from './Orders.jsx';
 import Products from './Products.jsx';
 import Reports from './Reports.jsx';
 import Service from './Service.jsx';
+import Sets from './Sets.jsx';
 import StockCount from './StockCount.jsx';
+import Tiles from './Tiles.jsx';
 import { MENU } from './menu.js';
 
 // กดการแจ้งเตือนแล้วไปหน้าที่ต้องจัดการ
@@ -137,7 +140,9 @@ export default function Admin() {
               <Route index element={<Dashboard summary={summary} />} />
               <Route path="products" element={<Products handle={handle} toast={toast} />} />
               <Route path="categories" element={<Categories handle={handle} toast={toast} />} />
-              <Route path="promotions" element={<Banners handle={handle} toast={toast} />} />
+              <Route path="promotions" element={<><Banners handle={handle} toast={toast} /><Tiles handle={handle} toast={toast} /></>} />
+              <Route path="sets" element={<Sets handle={handle} toast={toast} />} />
+              <Route path="articles" element={<Articles handle={handle} toast={toast} />} />
               <Route path="orders" element={<Orders handle={handle} onChange={refresh} />} />
               <Route path="claims" element={<Claims handle={handle} />} />
               <Route path="members" element={<Members handle={handle} onChange={refresh} />} />

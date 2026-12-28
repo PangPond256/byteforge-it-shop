@@ -250,3 +250,6 @@ tr.picked { background: #fff5e8; }
 .count-sheet tr > *:nth-child(3) { width: 90px; }
 .count-sheet tr > *:nth-child(4) { width: 120px; }
 .count-sheet tr { break-inside: avoid; }
+.admin-block { margin-top: 28px; }
+.admin-block .promo-tile { border-radius: 10px 10px 0 0; min-height: 120px; }
+.field-preview { max-width: 100%; max-height: 180px; object-fit: contain; align-self: center; border-radius: 10px; }

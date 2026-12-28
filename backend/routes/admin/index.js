@@ -4,6 +4,7 @@ import { adminContext } from '../../ai/context.js';
 import { assistantData } from './assistant.js';
 import { bannerRoutes } from './banners.js';
 import { categoryRoutes } from './categories.js';
+import { contentRoutes } from './content.js';
 import { dashboardRoutes } from './dashboard.js';
 import { eventRoutes } from './events.js';
 import { marketingRoutes } from './marketing.js';
@@ -16,7 +17,7 @@ import { stockRoutes } from './stock.js';
 
 export function adminRouter(db, chatRouter) {
   const router = Router();
-  for (const register of [dashboardRoutes, productRoutes, orderRoutes, stockRoutes, reportRoutes, bannerRoutes, serviceRoutes, eventRoutes, marketingRoutes, categoryRoutes, memberRoutes]) {
+  for (const register of [dashboardRoutes, productRoutes, orderRoutes, stockRoutes, reportRoutes, bannerRoutes, serviceRoutes, eventRoutes, marketingRoutes, categoryRoutes, memberRoutes, contentRoutes]) {
     register(router, db);
   }
   router.use('/chat', chatRouter('admin', async (history, message, lang) =>

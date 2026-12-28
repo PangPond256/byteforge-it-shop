@@ -22,7 +22,9 @@ export const MENU = [
   {
     title: ['ตั้งค่าร้าน', 'Shop'],
     pages: [
-      { path: '/admin/promotions', icon: '📣', name: ['สไลด์โปรโมชัน', 'Promotion slides'], help: ['ภาพสไลด์บนหน้าแรก ส่วนราคาลดตั้งที่หน้าสินค้า', 'The home page slides. Discounts are set on the product.'] },
+      { path: '/admin/promotions', icon: '📣', name: ['สไลด์และป้ายโปร', 'Slides & promo tiles'], help: ['ภาพสไลด์และป้ายโปรเล็กบนหน้าแรก ส่วนราคาลดตั้งที่หน้าสินค้า', 'The home page slides and small tiles. Discounts are set on the product.'] },
+      { path: '/admin/sets', icon: '🖥️', name: ['เซตคอมของร้าน', 'PC sets'], help: ['จัดชุดคอมที่ร้านแนะนำ แสดงในหน้า "เซตคอม" ราคารวมคิดจากราคาสินค้าปัจจุบัน', 'Curate the builds shown on the PC sets page. Totals follow current product prices.'] },
+      { path: '/admin/articles', icon: '✍️', name: ['บทความ', 'Articles'], help: ['เขียนบทความแนะนำการเลือกซื้อ แสดงในหน้า "บทความ"', 'Write buying guides for the Articles page'] },
       { path: '/admin/coupons', icon: '🎟️', name: ['ลดราคาและคูปอง', 'Sales & coupons'], help: ['ลดราคาทั้งหมวด และสร้างรหัสคูปองพร้อมยอดขั้นต่ำ จำนวนสิทธิ์ วันหมดอายุ', 'Discount whole categories and create coupon codes with a minimum spend, limit and expiry'] },
       { path: '/admin/reviews', icon: '⭐', name: ['รีวิวสินค้า', 'Reviews'], help: ['รีวิวจากผู้ซื้อจริง ซ่อนข้อความที่ไม่เหมาะสมได้', 'Reviews from real buyers; hide anything inappropriate'] },
       { path: '/admin/service', icon: '🚚', name: ['ค่าส่ง ประกัน สต็อก', 'Shipping, warranty, stock'], help: ['ค่าจัดส่ง ข้อมูลร้านบนใบเสร็จ ระยะประกันทั้งหมวด และเกณฑ์เตือนสต็อก', 'Delivery fee, receipt details, category warranty and the stock alert level'] },

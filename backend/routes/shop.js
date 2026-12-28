@@ -6,6 +6,7 @@ import { createRateLimiter } from '../lib/rateLimit.js';
 import { integer } from '../lib/validate.js';
 import { BANNER_ORDER, BANNER_SQL, MAX_SLIDES, sendBannerImage } from '../services/banners.js';
 import { SELLABLE, loadCategories } from '../services/categories.js';
+import { TILE_SQL } from '../services/content.js';
 import { fileClaim } from '../services/claims.js';
 import { applyCoupon, publicCoupons } from '../services/coupons.js';
 import { addReview, productReviews } from '../services/reviews.js';
@@ -33,7 +34,8 @@ export function shopRouter(db, members) {
     const best = await db.all(`SELECT i.product_id AS id FROM order_items i JOIN orders o ON o.id = i.order_id
       WHERE o.status <> 'cancelled' AND o.created_at > now() - interval '30 days'
       GROUP BY i.product_id ORDER BY SUM(i.qty) DESC, i.product_id LIMIT 4`);
-    res.json({ banners, best: best.map((row) => row.id) });
+    const tiles = await db.all(`SELECT ${TILE_SQL} FROM promo_tiles ORDER BY slot`);
+    res.json({ banners, tiles, best: best.map((row) => row.id) });
   });
 
   router.get('/products/:id/reviews', async (req, res) => {

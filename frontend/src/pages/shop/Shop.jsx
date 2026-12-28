@@ -14,13 +14,16 @@ import { useCart } from '../../hooks/useCart.js';
 import { useToast } from '../../hooks/useToast.jsx';
 import { LangSwitch, useLang } from '../../i18n.jsx';
 import { api } from '../../lib/api.js';
+import About from './About.jsx';
 import Account, { SignIn } from './Account.jsx';
+import Articles, { Article } from './Articles.jsx';
 import Builder from './Builder.jsx';
 import Cart from './Cart.jsx';
 import Catalog from './Catalog.jsx';
 import Compare, { CompareBar } from './Compare.jsx';
 import Home from './Home.jsx';
 import Product from './Product.jsx';
+import Sets from './Sets.jsx';
 import Track from './Track.jsx';
 import Wishlist from './Wishlist.jsx';
 import { WishlistContext, useWishlist } from '../../hooks/useWishlist.js';
@@ -61,6 +64,14 @@ export default function Shop() {
     watcher.observe(header);
     return () => watcher.disconnect();
   }, []);
+  // เลื่อนลงแล้วแถบบนหดเหลือแถวเดียว (สองค่าห่างกันเพื่อไม่ให้กระพริบตรงรอยต่อ)
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const check = () => setCompact((was) => window.scrollY > (was ? 40 : 160));
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    return () => window.removeEventListener('scroll', check);
+  }, []);
   // ยังไม่เข้าสู่ระบบ: เปิด popup ทับหน้าที่ดูอยู่
   const openSignIn = (e) => {
     if (me !== null || pathname === '/account') return;
@@ -80,7 +91,7 @@ export default function Shop() {
   return (
     <WishlistContext.Provider value={wishlist}>
       <TopBar />
-      <header className="shop-header" ref={measureHeader}>
+      <header className={compact ? 'shop-header compact' : 'shop-header'} ref={measureHeader}>
         <Link className="logo" to="/">Byte<b>Forge</b></Link>
         {/* หน้าสินค้ามีช่องค้นหาของตัวเอง จึงไม่แสดงซ้ำ */}
         {pathname !== '/products' && <HeaderSearch products={products ?? []} />}
@@ -100,11 +111,13 @@ export default function Shop() {
           <NavLink to="/" end>{t('หน้าแรก', 'Home')}</NavLink>
           <NavLink to="/products">{t('สินค้า', 'Products')}</NavLink>
           <NavLink to="/build">{t('จัดสเปคคอม', 'PC builder')}</NavLink>
+          <NavLink to="/sets">{t('เซตคอม', 'PC sets')}</NavLink>
+          <NavLink to="/articles">{t('บทความ', 'Articles')}</NavLink>
           <NavLink to="/track">{t('คำสั่งซื้อและประกัน', 'Orders & warranty')}</NavLink>
           <NavLink to="/wishlist">♥ {t('โปรด', 'Saved')}{wishlist.count > 0 && ` (${wishlist.count})`}</NavLink>
         </nav>
       </header>
-      <div className={browsing && products ? 'shell with-side' : pathname === '/' || pathname === '/build' ? 'shell home' : 'shell'}>
+      <div className={browsing && products ? 'shell with-side' : ['/', '/build', '/sets'].includes(pathname) ? 'shell home' : 'shell'}>
       {browsing && products && <Sidebar products={products} />}
       <main>
         {!products ? <p className="muted">{t('กำลังโหลด…', 'Loading…')}</p> : (
@@ -117,6 +130,10 @@ export default function Shop() {
             <Route path="product/:id" element={<Product products={products} add={cart.add} compare={compare} askAI={askAI} />} />
             <Route path="build" element={
               <Builder products={products} build={build} setBuild={setBuild} add={cart.add} games={games} setGames={setGames} />} />
+            <Route path="sets" element={<Sets products={products} add={cart.add} setBuild={setBuild} />} />
+            <Route path="articles" element={<Articles />} />
+            <Route path="articles/:id" element={<Article />} />
+            <Route path="about" element={<About />} />
             <Route path="cart" element={
               <Cart rows={cart.rows} setQty={cart.setQty} toast={toast} reload={reload} done={ordered} me={me} />} />
             <Route path="track" element={<Track lastOrder={lastOrder} me={me} setMe={setMe} />} />

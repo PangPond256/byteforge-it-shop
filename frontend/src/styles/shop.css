@@ -512,3 +512,31 @@ dialog.auth-dialog { margin: auto; border: 0; border-radius: 16px; padding: 0; w
   .part-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .part.card { padding: 10px; }
 }
+/* แถบบนแบบย่อเมื่อเลื่อนลง (จอใหญ่) เหลือโลโก้ ปุ่มหมวด ค้นหา และบัญชีในแถวเดียว */
+@media (min-width: 901px) {
+  .shop-header.compact { padding-block: 8px; }
+  .shop-header.compact nav { order: 0; flex-basis: auto; }
+  .shop-header.compact nav > a { display: none; }
+  .shop-header.compact .search-box, .shop-header.compact .actions { order: 1; }
+}
+/* เซตคอมจากร้าน */
+.shop-set { display: flex; flex-direction: column; gap: 8px; }
+.shop-set > div:last-child { margin-top: auto; }
+.set > img.set-cover { display: block; height: 150px; object-fit: contain; background: #fff; }
+/* บทความ */
+.articles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.articles a { display: flex; flex-direction: column; gap: 6px; padding: 12px; background: #fff; border: 1px solid #e2e6ef; border-radius: 14px; color: inherit; text-decoration: none; min-width: 0; overflow-wrap: anywhere; }
+.articles a:hover { border-color: #ff8a1f; }
+.articles img, .articles .no-cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; }
+.articles .no-cover { display: grid; place-items: center; font-size: 40px; background: #e5e9f2; }
+.articles small, .articles em { color: #697289; }
+.articles em { font-style: normal; font-size: 12px; margin-top: auto; }
+.article { max-width: 760px; margin: 0 auto; line-height: 1.75; overflow-wrap: anywhere; }
+.article img { width: 100%; border-radius: 14px; }
+.article p { white-space: pre-line; }
+/* เกี่ยวกับร้าน */
+.info-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.info-cards section { background: #fff; border-radius: 14px; padding: 4px 18px 8px; }
+.info-cards h2 { font-size: 17px; }
+.info-cards .lines { white-space: pre-line; }
+.sets:has(> .shop-set) { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
