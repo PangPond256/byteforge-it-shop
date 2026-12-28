@@ -61,7 +61,7 @@ test('ค่าจัดส่ง รับที่ร้าน เลขพั
   const claim = { ...key, item, detail: 'เปิดไม่ติด' };
   assert.equal((await send('/api/track/claim', claim)).status, 409, 'คำสั่งซื้อยังไม่สำเร็จ');
 
-  const saved = (await send('/api/admin/orders')).data.find((o) => o.code === delivered.code);
+  const saved = (await send('/api/admin/orders')).data.orders.find((o) => o.code === delivered.code);
   await send(`/api/admin/orders/${saved.id}/status`, { status: 'shipped', tracking: 'TH123' });
   await send(`/api/admin/orders/${saved.id}/status`, { status: 'completed' });
   // เปลี่ยนประกันภายหลังไม่กระทบคำสั่งซื้อเดิม

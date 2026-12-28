@@ -11,23 +11,28 @@ import { ask } from '../../components/dialog.js';
 
 export default function Orders({ handle, onChange }) {
   const { lang, t } = useLang();
-  const [orders, reload] = useData('/api/admin/orders', handle);
-  const [q, setQ] = useState('');
   const [params, setParams] = useSearchParams();
   const status = params.get('status') ?? 'all';
+  const page = Number(params.get('page')) || 1;
+  const [q, setQ] = useState('');
+  const [data, reload] = useData(`/api/admin/orders?${new URLSearchParams({ status, q, page })}`, handle);
+  const list = data?.orders;
 
+  // เปลี่ยนแท็บหรือคำค้นแล้วกลับไปหน้าแรก
+  const show = (tab, nextPage = 1) => setParams(
+    { ...(tab !== 'all' && { status: tab }), ...(nextPage > 1 && { page: nextPage }) }, { replace: true });
+
+  // เงื่อนไขของแต่ละแท็บอยู่ที่ backend/routes/admin/orders.js
   const TABS = [
-    ['all', t('ทั้งหมด', 'All'), () => true],
-    ['slips', t('สลิปรอตรวจ', 'Slips to check'), (o) => o.status === 'pending' && o.payment === 'transfer' && o.has_slip],
-    ['ship', t('รอจัดส่ง', 'To ship'), (o) => o.status === 'paid' || (o.status === 'pending' && o.payment === 'cod')],
-    ['disputed', t('แจ้งปัญหา', 'Problems'), (o) => o.status === 'disputed'],
-    ['unpaid', t('รอลูกค้าโอน', 'Awaiting transfer'), (o) => o.status === 'pending' && o.payment === 'transfer' && !o.has_slip],
-    ['shipped', t('จัดส่งแล้ว', 'Shipped'), (o) => o.status === 'shipped'],
-    ['completed', t('สำเร็จ', 'Completed'), (o) => o.status === 'completed'],
-    ['cancelled', t('ยกเลิก', 'Cancelled'), (o) => o.status === 'cancelled'],
+    ['all', t('ทั้งหมด', 'All')],
+    ['slips', t('สลิปรอตรวจ', 'Slips to check')],
+    ['ship', t('รอจัดส่ง', 'To ship')],
+    ['disputed', t('แจ้งปัญหา', 'Problems')],
+    ['unpaid', t('รอลูกค้าโอน', 'Awaiting transfer')],
+    ['shipped', t('จัดส่งแล้ว', 'Shipped')],
+    ['completed', t('สำเร็จ', 'Completed')],
+    ['cancelled', t('ยกเลิก', 'Cancelled')],
   ];
-  const match = (TABS.find(([key]) => key === status) ?? TABS[0])[2];
-  const list = orders?.filter((o) => match(o) && `${o.code} ${o.customer} ${o.phone}`.toLowerCase().includes(q.toLowerCase()));
 
   // โอนเงิน: ใช้คำที่บอกว่าเกิดอะไรกับเงินที่พักไว้
   function label(o, s) {
@@ -68,13 +73,14 @@ export default function Orders({ handle, onChange }) {
   return (
     <>
       <div className="toolbar">
-        <input type="search" placeholder={t('ค้นหาเลขคำสั่งซื้อ ชื่อ หรือเบอร์โทร', 'Search order number, name or phone')} value={q} onChange={(e) => setQ(e.target.value)} />
+        <input type="search" placeholder={t('ค้นหาเลขคำสั่งซื้อ ชื่อ เบอร์โทร หรือเลขพัสดุ', 'Search order number, name, phone or tracking')} value={q}
+          onChange={(e) => { setQ(e.target.value); if (page > 1) show(status); }} />
       </div>
       <div className="tabs">
-        {TABS.map(([key, label, test]) => (
+        {TABS.map(([key, label]) => (
           <button key={key} className={key === status ? 'on' : ''} aria-pressed={key === status}
-            onClick={() => setParams(key === 'all' ? {} : { status: key }, { replace: true })}>
-            {label} <b>{orders?.filter(test).length ?? 0}</b>
+            onClick={() => show(key)}>
+            {label} <b>{data?.counts[key] ?? 0}</b>
           </button>
         ))}
       </div>
@@ -109,6 +115,13 @@ export default function Orders({ handle, onChange }) {
       ))}
     </Table>
       {list && !list.length && <p className="muted empty">{t('ไม่มีคำสั่งซื้อในกลุ่มนี้', 'No orders in this group')}</p>}
+      {data?.pages > 1 && (
+        <nav className="pager" aria-label={t('เลือกหน้า', 'Pages')}>
+          <button className="secondary" disabled={data.page <= 1} onClick={() => show(status, data.page - 1)}>‹ {t('ก่อนหน้า', 'Previous')}</button>
+          <span>{t(`หน้า ${data.page} / ${data.pages} · ${data.total} รายการ`, `Page ${data.page} of ${data.pages} · ${data.total} orders`)}</span>
+          <button className="secondary" disabled={data.page >= data.pages} onClick={() => show(status, data.page + 1)}>{t('ถัดไป', 'Next')} ›</button>
+        </nav>
+      )}
     </>
   );
 }

@@ -64,7 +64,7 @@ test('สั่งซื้อ สต็อก และหลังบ้าน
   assert.equal((await call('/api/login', { username: 'admin', password: 'wrong' })).status, 401);
   assert.equal((await call('/api/login', { username: 'admin', password: 'test-password' })).status, 200);
 
-  const saved = (await call('/api/admin/orders')).data.find((o) => o.code === order.data.code);
+  const saved = (await call('/api/admin/orders')).data.orders.find((o) => o.code === order.data.code);
   const setStatus = (status) => call(`/api/admin/orders/${saved.id}/status`, { status });
   assert.equal((await setStatus('completed')).status, 409);
   assert.equal((await setStatus('cancelled')).status, 200);
@@ -99,7 +99,7 @@ test('สั่งซื้อ สต็อก และหลังบ้าน
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Bangkok' });
   const sales = async () => (await call(`/api/admin/sales?from=${today}&to=${today}`)).data;
   assert.equal((await sales()).records.length, 0);
-  const cod = (await call('/api/admin/orders')).data.find((o) => o.status === 'pending');
+  const cod = (await call('/api/admin/orders')).data.orders.find((o) => o.status === 'pending');
   const move = (status) => call(`/api/admin/orders/${cod.id}/status`, { status });
   assert.equal((await move('paid')).status, 409);
   assert.equal((await move('shipped')).status, 200);

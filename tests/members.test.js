@@ -93,7 +93,7 @@ test('สมาชิก พักเงิน โปรโมชัน แล�
   assert.equal((await member('/api/track/slip', { ...key, data: slip })).data.has_slip, true);
   assert.equal((await member('/api/track/confirm', key)).status, 409, 'ยังไม่จัดส่ง');
 
-  const saved = (await admin('/api/admin/orders')).data.find((o) => o.code === order.code);
+  const saved = (await admin('/api/admin/orders')).data.orders.find((o) => o.code === order.code);
   const setStatus = (status) => admin(`/api/admin/orders/${saved.id}/status`, { status });
   assert.equal((await admin(`/api/admin/orders/${saved.id}/slip`)).type, 'image/png');
   assert.equal((await member(`/api/admin/orders/${saved.id}/slip`)).status, 401);
@@ -119,7 +119,7 @@ test('สมาชิก พักเงิน โปรโมชัน แล�
 
   // คืนเงินกรณีมีปัญหา: ไม่คืนสต็อกจนกว่าจะได้ของกลับมา
   const second = (await member('/api/orders', { ...form, items: [{ id: gpu.id, qty: 1 }] })).data;
-  const row = (await admin('/api/admin/orders')).data.find((o) => o.code === second.code);
+  const row = (await admin('/api/admin/orders')).data.orders.find((o) => o.code === second.code);
   const move = (status) => admin(`/api/admin/orders/${row.id}/status`, { status });
   await move('paid');
   await move('shipped');

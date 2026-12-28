@@ -278,3 +278,4 @@ dialog::backdrop { background: #0b1020a6; }
   .admin-main .moves td:nth-child(4) { grid-area: 1 / 2; text-align: right; }
   .admin-main .moves td:nth-child(5) { grid-area: 3 / 1 / auto / -1; font-size: 13px; }
 }
+.pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; margin-top: 16px; }

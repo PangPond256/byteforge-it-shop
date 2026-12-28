@@ -61,7 +61,7 @@ test('คูปองและรีวิวจากผู้ซื้อจ�
   const who = { code: placed.data.code, phone: order.phone };
   const review = { ...who, product: product.id, rating: 4, comment: 'ใช้ดี' };
   assert.equal((await call('/api/track/review', review)).status, 409); // ยังไม่สำเร็จ
-  const id = (await call('/api/admin/orders')).data.find((o) => o.code === who.code).id;
+  const id = (await call('/api/admin/orders')).data.orders.find((o) => o.code === who.code).id;
   for (const status of ['shipped', 'completed']) await call(`/api/admin/orders/${id}/status`, { status });
   assert.equal((await call('/api/track/review', { ...review, phone: '0899999999' })).status, 404);
   assert.equal((await call('/api/track/review', { ...review, rating: 6 })).status, 400);

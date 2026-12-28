@@ -56,7 +56,7 @@ test('ร้านเริ่มจากว่าง บันทึกกิ�
 
   // ลูกค้าได้แจ้งเตือนเฉพาะของตัวเอง และเฉพาะสิ่งที่ร้านทำ
   assert.equal((await member('/api/account/notifications')).data.unread, 0);
-  const [row] = (await admin('/api/admin/orders')).data;
+  const [row] = (await admin('/api/admin/orders')).data.orders;
   await admin(`/api/admin/orders/${row.id}/status`, { status: 'paid' });
   const mine = (await member('/api/account/notifications')).data;
   assert.deepEqual(mine.items.map((e) => [e.kind, e.ref, e.detail]), [['order_status', order.code, 'paid']]);
@@ -114,7 +114,7 @@ test('กระดิ่งแจ้งครบทุกสถานะ ทั�
   const { code } = await buy(3);
   await buy(3);
 
-  const [first] = (await admin('/api/admin/orders')).filter((o) => o.code === code);
+  const [first] = (await admin('/api/admin/orders')).orders.filter((o) => o.code === code);
   const setStatus = (status) => admin(`/api/admin/orders/${first.id}/status`, { status });
   await member('/api/track/slip', { code, phone, data: png });
   await setStatus('paid');
